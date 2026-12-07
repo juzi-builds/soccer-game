@@ -22,6 +22,7 @@ export function createTeam(teamDef, teamIndex) {
     faceY: 0,
     stamina: 100,
     sprinting: false,
+    regenScale: 1,
     tackleTimer: 0,
     controlTimer: 0,
     diveTimer: 0,
@@ -70,7 +71,7 @@ export function movePlayer(player, tx, ty, dt, sprint) {
     speed = PLAYER.sprintSpeed * player.speedScale;
     player.stamina = Math.max(0, player.stamina - PLAYER.staminaDrain * dt);
   } else {
-    player.stamina = Math.min(100, player.stamina + PLAYER.staminaRegen * dt);
+    player.stamina = Math.min(100, player.stamina + PLAYER.staminaRegen * (player.regenScale || 1) * dt);
   }
   if (tired) speed *= PLAYER.tiredSpeed;
 
@@ -107,7 +108,7 @@ export function drivePlayer(player, moveX, moveY, dt, sprint) {
     speed = PLAYER.sprintSpeed;
     player.stamina = Math.max(0, player.stamina - PLAYER.staminaDrain * dt);
   } else {
-    player.stamina = Math.min(100, player.stamina + PLAYER.staminaRegen * dt);
+    player.stamina = Math.min(100, player.stamina + PLAYER.staminaRegen * (player.regenScale || 1) * dt);
   }
   if (tired) speed *= PLAYER.tiredSpeed;
   const blend = Math.min(1, dt * 10);

@@ -72,6 +72,7 @@ export const HOME_TEAM = {
   kit: '#2470ff',
   kitDark: '#1447b8',
   trim: '#ffffff',
+  pattern: 'plain',
   gkKit: '#ffd23e',
   names: ['Milo', 'Ren', 'Theo', 'Kai', 'Juno', 'Santi', 'Leo'],
 };
@@ -79,19 +80,19 @@ export const HOME_TEAM = {
 export const CUP_OPPONENTS = [
   {
     id: 'ember', name: 'Ember United', short: 'EMB',
-    kit: '#e83a30', kitDark: '#a51f18', trim: '#ffffff', gkKit: '#39d353',
+    kit: '#e83a30', kitDark: '#a51f18', trim: '#ffffff', gkKit: '#39d353', pattern: 'sash',
     names: ['Vasko', 'Piotr', 'Dario', 'Emre', 'Luka', 'Niko', 'Radu'],
     blurb: 'Quarter-final · a pressing side that hunts in pairs',
   },
   {
     id: 'volt', name: 'Volt Rovers', short: 'VOL',
-    kit: '#8b3dff', kitDark: '#5b21b6', trim: '#ffe45e', gkKit: '#ff8a3d',
+    kit: '#8b3dff', kitDark: '#5b21b6', trim: '#ffe45e', gkKit: '#ff8a3d', pattern: 'stripes',
     names: ['Oskar', 'Felix', 'Bruno', 'Timo', 'Hugo', 'Caspar', 'Arne'],
     blurb: 'Semi-final · fast counters down both wings',
   },
   {
     id: 'crown', name: 'Crown Athletic', short: 'CRN',
-    kit: '#f5b301', kitDark: '#9a6a00', trim: '#1c2430', gkKit: '#e83a30',
+    kit: '#f5b301', kitDark: '#9a6a00', trim: '#1c2430', gkKit: '#e83a30', pattern: 'hoops',
     names: ['Aurelio', 'Marco', 'Silvio', 'Enzo', 'Luca', 'Fabio', 'Dante'],
     blurb: 'The final · champions who rarely waste a chance',
   },

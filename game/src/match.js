@@ -33,6 +33,8 @@ export function createMatch(rng, audio) {
     commentaryTimer: 0,
     confetti: [],
     crowdLevel: 0.15,
+    momentum: [50, 50], // 0..100 per team; pass chains and goals feed it
+    passChain: [0, 0], // consecutive completed passes, resets on turnover
     lastScorer: null,
     result: null,
     shootout: null,
@@ -124,6 +126,8 @@ export function createMatch(rng, audio) {
     match.attract = !!demo;
     const opponent = match.mode.id === 'cup' ? CUP_OPPONENTS[match.cupStage] : CUP_OPPONENTS[0];
     match.teams = [createTeam(HOME_TEAM, 0), createTeam(opponent, 1)];
+    match.momentum = [50, 50];
+    match.passChain = [0, 0];
     for (const player of match.teams[1].players) player.speedScale = match.difficulty.speed;
     match.stats = [freshStats(), freshStats()];
     match.half = 1;
@@ -161,14 +165,18 @@ export function createMatch(rng, audio) {
   function doShoot(carrier, aimX, aimY, power) {
     const speed = BALL.shotSpeedMin + (BALL.shotSpeedMax - BALL.shotSpeedMin) * power;
     const lift = power * power * 320;
-    kickBall(match.ball, carrier, aimX, aimY, speed, lift);
+    // Curl: aim at a corner and the ball bends back toward the middle,
+    // the classic far-post finish. Stronger shots bend more.
+    const dir = match.attackDir(carrier.team);
+    const off = clamp((aimY - PITCH.centerY) / PITCH.goalHalf, -1, 1);
+    const curl = -off * 0.85 * dir * (0.5 + power * 0.7);
+    kickBall(match.ball, carrier, aimX, aimY, speed, lift, curl);
     match.ball.shotBy = carrier.team;
     match.ball.passTarget = null;
     match.pendingReceiver = null;
     const stats = match.stats[carrier.team];
     stats.shots += 1;
     // On target: the shot's line crosses the goal mouth at a legal height.
-    const dir = match.attackDir(carrier.team);
     const goalX = dir > 0 ? PITCH.right : PITCH.left;
     const t = (goalX - match.ball.x) / (match.ball.vx || 1);
     if (t > 0) {
@@ -202,6 +210,8 @@ export function createMatch(rng, audio) {
       match.ball.passTarget = null;
       match.pendingReceiver = null;
       match.stats[tackler.team].tackles += 1;
+      match.passChain[carrier.team] = 0;
+      match.momentum[tackler.team] = Math.min(100, match.momentum[tackler.team] + 5);
       say(`${tackler.name} wins it back for ${match.teams[tackler.team].def.name}!`);
       if (tackler.team === 0 && !match.demo) match.controlled = tackler;
       return;
@@ -308,6 +318,9 @@ export function createMatch(rng, audio) {
     burstConfetti(ball.x, ball.y, 90);
     burstConfetti(PITCH.centerX, PITCH.top + 30, 50);
     match.crowdLevel = 1;
+    match.momentum[scoringTeam] = Math.min(100, match.momentum[scoringTeam] + 25);
+    match.momentum[1 - scoringTeam] = Math.max(0, match.momentum[1 - scoringTeam] - 10);
+    match.passChain = [0, 0];
     audio.goal();
     for (const player of match.teams[scoringTeam].players) player.kickTimer = 1.4;
   }
@@ -756,6 +769,11 @@ export function createMatch(rng, audio) {
         }
         if (ball.passTarget && ball.lastTouch && ball.lastTouch.team === player.team) {
           match.stats[player.team].passes += 1;
+          match.passChain[player.team] += 1;
+          match.momentum[player.team] = Math.min(100, match.momentum[player.team] + 4 + (match.passChain[player.team] >= 3 ? 3 : 0));
+          if (match.passChain[player.team] === 4) say(`${match.teams[player.team].def.name} are flowing — the crowd senses it!`);
+        } else if (ball.lastTouch && ball.lastTouch.team !== player.team) {
+          match.passChain[ball.lastTouch.team] = 0;
         }
         ball.owner = player;
         ball.lastTouch = player;
@@ -805,6 +823,13 @@ export function createMatch(rng, audio) {
     }
     match.crowdLevel = Math.max(0.12, match.crowdLevel - dt * 0.08);
     audio.crowdSwell(match.crowdLevel);
+    // Momentum drifts back to even; a hot team recovers its legs faster,
+    // a cold team feels every sprint.
+    for (const t of [0, 1]) {
+      match.momentum[t] += (50 - match.momentum[t]) * Math.min(1, dt * 0.06);
+      const regen = match.momentum[t] > 65 ? 1.4 : match.momentum[t] < 35 ? 0.75 : 1;
+      for (const player of match.teams[t].players) player.regenScale = regen;
+    }
 
     if (match.phase === 'shootout') {
       stepShootout(dt, input);

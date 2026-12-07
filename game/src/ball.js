@@ -17,6 +17,7 @@ export function createBall() {
     lastTouch: null, // player who last played it
     passTarget: null, // intended receiver of a pass in flight
     shotBy: null, // team index if this flight is a shot on goal
+    curl: 0, // lateral bend on a shot, -1..1, decays in flight
     trail: [],
   };
 }
@@ -35,18 +36,21 @@ export function placeBall(ball, x, y) {
   ball.owner = null;
   ball.passTarget = null;
   ball.shotBy = null;
+  ball.curl = 0;
   ball.trail.length = 0;
 }
 
 // Kick the ball toward a point. `power` 0..1 scales the speed; `lift`
-// adds height so a charged shot visibly rises over the keeper's gloves.
-export function kickBall(ball, from, targetX, targetY, speed, lift) {
+// adds height so a charged shot visibly rises over the keeper's gloves;
+// `curl` bends the flight sideways, strongest early, fading as it travels.
+export function kickBall(ball, from, targetX, targetY, speed, lift, curl) {
   const dx = targetX - ball.x;
   const dy = targetY - ball.y;
   const dist = Math.hypot(dx, dy) || 1;
   ball.vx = (dx / dist) * speed;
   ball.vy = (dy / dist) * speed;
   ball.vz = lift || 0;
+  ball.curl = curl || 0;
   ball.z = Math.max(ball.z, 2);
   ball.owner = null;
   ball.lastTouch = from;
@@ -92,6 +96,18 @@ export function stepBall(ball, dt) {
 
   ball.x += ball.vx * dt;
   ball.y += ball.vy * dt;
+  // Curl: a sideways push across the flight, fading as the ball travels.
+  const speedNow = ballSpeed(ball);
+  if (ball.curl !== 0 && speedNow > 40) {
+    const px = -ball.vy / speedNow;
+    const py = ball.vx / speedNow;
+    const bend = ball.curl * 300 * (speedNow / 500);
+    ball.vx += px * bend * dt;
+    ball.vy += py * bend * dt;
+    ball.spin += ball.curl * dt * 9;
+    ball.curl *= Math.pow(0.22, dt);
+    if (Math.abs(ball.curl) < 0.01) ball.curl = 0;
+  }
   if (ball.z > 0 || ball.vz > 0) {
     ball.z += ball.vz * dt;
     ball.vz -= BALL.gravity * dt;

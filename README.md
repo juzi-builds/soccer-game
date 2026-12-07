@@ -31,8 +31,12 @@ shot rise over the keeper.
 - **Readable at a glance** — a live possession bar under the scoreboard,
   rising shots tied to their shrinking shadow, goal-flash rings,
   full-time stat comparison bars, and a menu that names its systems
-- **Charged shots that rise** — hold to charge, release to shoot; the
-  ball climbs over the keeper, overcharge it and it flies high and wide
+- **Charged shots that rise and curl** — hold to charge through three
+  zones (driven, placed, chip), release to shoot; the ball climbs over
+  the keeper and bends back toward the far corner, overcharge it and it
+  flies high and wide
+- **Momentum** — pass chains, tackles and goals feed a momentum meter;
+  a hot team recovers its legs faster and the scoreboard names the wave
 - **A keeper with a brain** — positions on the ball-to-goal line, dives
   at shots, parries into danger or safety, rolls the ball out to feet
 - **Match rules** — two halves with swapped ends, throw-ins, corners,

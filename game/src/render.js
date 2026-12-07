@@ -97,7 +97,9 @@ export function createRenderer(canvas) {
     for (const dot of CROWD) {
       const top = dot.row < 0.5;
       const y = top ? 8 + dot.row * 150 : VIEW.height - 84 + (dot.row - 0.5) * 150;
-      const bob = Math.sin(time * 6 + dot.phase) * bounce;
+      let bob = Math.sin(time * 6 + dot.phase) * bounce;
+      // A goal sends a wave rolling through the stands.
+      if (match.phase === 'goal') bob += Math.sin(dot.x * 0.018 - time * 9) * 3.5;
       ctx.fillStyle = dot.color;
       ctx.beginPath();
       ctx.arc(dot.x, y + bob, dot.size, 0, Math.PI * 2);
@@ -120,7 +122,7 @@ export function createRenderer(canvas) {
     });
   }
 
-  function drawPitch() {
+  function drawPitch(match) {
     const stripes = 12;
     const stripeW = PITCH.width / stripes;
     for (let i = 0; i < stripes; i++) {
@@ -168,7 +170,7 @@ export function createRenderer(canvas) {
       ctx.beginPath();
       ctx.arc(spotX, PITCH.centerY, 58, side < 0 ? -0.95 : Math.PI - 0.95, side < 0 ? 0.95 : Math.PI + 0.95);
       ctx.stroke();
-      drawGoal(lineX, side);
+      drawGoal(lineX, side, match);
     }
     // Corner arcs.
     for (const [cx, cy, a0] of [
@@ -181,18 +183,30 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawGoal(lineX, side) {
+  function drawGoal(lineX, side, match) {
     const top = PITCH.centerY - PITCH.goalHalf;
     const depth = PITCH.goalDepth;
     const x0 = side < 0 ? lineX - depth : lineX;
+    // Net ripple: the mesh bulges outward for a moment after a goal.
+    let bulge = 0;
+    if (match && match.phase === 'goal' && match.banner) {
+      const ballInThisNet = side < 0 ? match.ball.x < lineX : match.ball.x > lineX;
+      if (ballInThisNet) {
+        const t = Math.max(0, 2.7 - match.banner.timer);
+        bulge = Math.sin(t * 14) * 5 * Math.exp(-t * 2.2);
+      }
+    }
     ctx.fillStyle = 'rgba(255,255,255,0.16)';
     ctx.fillRect(x0, top, depth, PITCH.goalHalf * 2);
     ctx.strokeStyle = 'rgba(255,255,255,0.5)';
     ctx.lineWidth = 1;
     for (let i = 1; i < 5; i++) {
+      const lx = x0 + (depth / 5) * i;
+      const factor = side < 0 ? (lineX - lx) / depth : (lx - lineX) / depth;
+      const ox = lx + side * bulge * factor;
       ctx.beginPath();
-      ctx.moveTo(x0 + (depth / 5) * i, top);
-      ctx.lineTo(x0 + (depth / 5) * i, top + PITCH.goalHalf * 2);
+      ctx.moveTo(ox, top);
+      ctx.lineTo(ox, top + PITCH.goalHalf * 2);
       ctx.stroke();
     }
     for (let i = 1; i < 7; i++) {
@@ -262,6 +276,29 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     ctx.arc(0, 0, 15.5, 0, Math.PI * 2);
     ctx.stroke();
+
+    // Kit pattern: sash, stripes or hoops so teams differ by more than colour.
+    if (player.role !== 'GK' && def.pattern && def.pattern !== 'plain') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, 15.5, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = def.trim;
+      ctx.globalAlpha = 0.85;
+      if (def.pattern === 'sash') {
+        ctx.save();
+        ctx.rotate(-0.7);
+        ctx.fillRect(-20, -3.5, 40, 7);
+        ctx.restore();
+      } else if (def.pattern === 'stripes') {
+        ctx.fillRect(-9, -17, 5, 34);
+        ctx.fillRect(4, -17, 5, 34);
+      } else if (def.pattern === 'hoops') {
+        ctx.fillRect(-17, -11, 34, 4.5);
+        ctx.fillRect(-17, -1, 34, 4.5);
+      }
+      ctx.restore();
+    }
 
     // Head toward the facing direction, with a hair cap.
     const hx = player.faceX * 7;
@@ -414,10 +451,26 @@ export function createRenderer(canvas) {
       ctx.stroke();
       if (match.charging) {
         const carrier = ball.owner;
-        ctx.fillStyle = 'rgba(0,0,0,0.5)';
-        ctx.fillRect(carrier.x - 26, carrier.y - 58, 52, 8);
-        ctx.fillStyle = match.charge > 0.86 ? '#e83a30' : '#ffd23e';
-        ctx.fillRect(carrier.x - 26, carrier.y - 58, 52 * match.charge, 8);
+        const bx = carrier.x - 30;
+        const by = carrier.y - 62;
+        const bw = 60;
+        // Charge zones: driven low, placed, then the risky chip.
+        const zones = [[0, 0.45, '#39d353'], [0.45, 0.8, '#ffd23e'], [0.8, 1, '#ff8a3d']];
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.fillRect(bx - 2, by - 2, bw + 4, 12);
+        for (const [z0, z1, color] of zones) {
+          ctx.globalAlpha = 0.3;
+          ctx.fillStyle = color;
+          ctx.fillRect(bx + bw * z0, by, bw * (z1 - z0), 8);
+          const filled = Math.max(0, Math.min(match.charge, z1) - z0);
+          if (filled > 0) {
+            ctx.globalAlpha = 1;
+            ctx.fillRect(bx + bw * z0, by, bw * filled, 8);
+          }
+        }
+        ctx.globalAlpha = 1;
+        const zoneLabel = match.charge < 0.45 ? 'DRIVEN' : match.charge < 0.8 ? 'PLACED' : 'CHIP!';
+        text(zoneLabel, carrier.x, by + 16, 10, '#ffe9a8');
       }
     }
     if (ball.passTarget && ball.passTarget.team === 0) {
@@ -463,6 +516,15 @@ export function createRenderer(canvas) {
     }
     text(`${poss}%`, VIEW.width / 2 - 120, 76, 11, '#7db4ff', 'right');
     text(`${100 - poss}%`, VIEW.width / 2 + 120, 76, 11, '#ff9d8a', 'left');
+
+    // Momentum chip: the team riding a wave gets named under the bar.
+    const hot = match.momentum[0] > 65 ? 0 : match.momentum[1] > 65 ? 1 : -1;
+    if (hot >= 0) {
+      ctx.fillStyle = 'rgba(7,17,34,0.85)';
+      rr(VIEW.width / 2 - 92, 102, 184, 22, 11);
+      ctx.fill();
+      text(`▲ ${match.teams[hot].def.short} MOMENTUM`, VIEW.width / 2, 113, 12, hot === 0 ? '#7db4ff' : '#ff9d8a');
+    }
 
     ctx.fillStyle = away.def.kit;
     rr(x + 600 - 60, 22, 44, 42, 8);
@@ -648,7 +710,7 @@ export function createRenderer(canvas) {
     rr(240, 596, 800, 84, 12);
     ctx.fill();
     text('HOW TO PLAY', VIEW.width / 2, 616, 15, '#ffd23e');
-    text('WASD / arrows move · Mouse aims · Click = pass · Hold click = charged shot (watch it rise!)', VIEW.width / 2, 640, 14.5, '#ffffff', 'center', FONT_BODY);
+    text('WASD / arrows move · Mouse aims · Click = pass · Hold click = charged shot (curl it round the keeper!)', VIEW.width / 2, 640, 14.5, '#ffffff', 'center', FONT_BODY);
     text('E through ball · L press & tackle · Shift sprint (stamina!) · Q switch player · Shape the move — don\'t just chase the ball', VIEW.width / 2, 662, 14.5, '#ffffff', 'center', FONT_BODY);
     if (view.cupWins > 0) text(`Cups lifted: ${view.cupWins}`, VIEW.width / 2, 700, 14, '#ffe9a8');
   }
@@ -745,7 +807,7 @@ export function createRenderer(canvas) {
 
   function draw(match, view, input, time) {
     drawStadium(match, time);
-    drawPitch();
+    drawPitch(match);
     const sorted = [...match.allPlayers()].sort((a, b) => a.y - b.y);
     for (const player of sorted) drawPlayer(match, player, time);
     drawBall(match);
