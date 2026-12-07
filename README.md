@@ -26,7 +26,11 @@ shot rise over the keeper.
 - **Pressing and tackling** — hold L to hunt as a team, tackle from the
   front to win it clean, catch a man from behind and the whistle blows
 - **Stamina** — sprinting drains the tank, tired legs slow down, half
-  time restores some wind; the HUD bar and the players' pace both show it
+  time restores some wind; every player carries a stamina bar and
+  sprinting leaves visible streaks, so late-match legs tell the story
+- **Readable at a glance** — a live possession bar under the scoreboard,
+  rising shots tied to their shrinking shadow, goal-flash rings,
+  full-time stat comparison bars, and a menu that names its systems
 - **Charged shots that rise** — hold to charge, release to shoot; the
   ball climbs over the keeper, overcharge it and it flies high and wide
 - **A keeper with a brain** — positions on the ball-to-goal line, dives

@@ -149,6 +149,11 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     ctx.arc(PITCH.centerX, PITCH.centerY, 4, 0, Math.PI * 2);
     ctx.fill();
+    // Tournament name ghosted into the centre circle.
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    text('NEON CUP', PITCH.centerX, PITCH.centerY - 36, 22, '#ffffff');
+    ctx.restore();
 
     for (const side of [-1, 1]) {
       const lineX = side < 0 ? PITCH.left : PITCH.right;
@@ -216,6 +221,20 @@ export function createRenderer(canvas) {
     ctx.ellipse(player.x, player.y + 13, 15, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Sprint streaks: speed you can see in a still frame.
+    if (player.sprinting) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+      ctx.lineWidth = 2;
+      for (let i = -1; i <= 1; i++) {
+        const bx = player.x - player.faceX * 19 - player.faceY * i * 7;
+        const by2 = y - player.faceY * 19 + player.faceX * i * 7;
+        ctx.beginPath();
+        ctx.moveTo(bx, by2);
+        ctx.lineTo(bx - player.faceX * 13, by2 - player.faceY * 13);
+        ctx.stroke();
+      }
+    }
+
     ctx.save();
     ctx.translate(player.x, y);
     if (diving) ctx.rotate(player.diveDirY * 0.5);
@@ -262,7 +281,24 @@ export function createRenderer(canvas) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(player.number), 0, 6.5);
+
+    // Direction tick on the kit edge so movement reads at speed.
+    ctx.fillStyle = def.trim;
+    ctx.beginPath();
+    ctx.moveTo(player.faceX * 17.5, player.faceY * 17.5);
+    ctx.lineTo(player.faceX * 12 - player.faceY * 4, player.faceY * 12 + player.faceX * 4);
+    ctx.lineTo(player.faceX * 12 + player.faceY * 4, player.faceY * 12 - player.faceX * 4);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
+
+    // Stamina bar under every player: late-match legs tell the story.
+    if (player.stamina < 98 && match.controlled !== player) {
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(player.x - 13, y + 18, 26, 3.5);
+      ctx.fillStyle = player.stamina > 55 ? '#39d353' : player.stamina > 28 ? '#ffd23e' : '#ff8a3d';
+      ctx.fillRect(player.x - 13, y + 18, 26 * (player.stamina / 100), 3.5);
+    }
 
     // Controlled marker: pulsing ring, arrow, stamina bar.
     if (match.controlled === player && !match.demo && match.phase === 'play') {
@@ -310,11 +346,34 @@ export function createRenderer(canvas) {
       });
       ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    // Shadow shrinks as the ball climbs; a faint guide line ties the
+    // rising ball to its shadow so height reads in a still frame.
+    const shadowR = Math.max(4, 9 - ball.z * 0.07);
+    ctx.fillStyle = `rgba(0,0,0,${Math.max(0.12, 0.3 - ball.z * 0.003)})`;
     ctx.beginPath();
-    ctx.ellipse(ball.x + ball.z * 0.22, ball.y + 7, 9, 3.4, 0, 0, Math.PI * 2);
+    ctx.ellipse(ball.x + ball.z * 0.22, ball.y + 7, shadowR, shadowR * 0.38, 0, 0, Math.PI * 2);
     ctx.fill();
     const by = ball.y - ball.z * 0.55;
+    if (ball.z > 12) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(ball.x, by);
+      ctx.lineTo(ball.x + ball.z * 0.22, ball.y + 7);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    const speed = Math.hypot(ball.vx, ball.vy);
+    if (!ball.owner && speed > 430) {
+      const glow = ctx.createRadialGradient(ball.x, by, 2, ball.x, by, 26);
+      glow.addColorStop(0, 'rgba(255,240,170,0.5)');
+      glow.addColorStop(1, 'rgba(255,240,170,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(ball.x, by, 26, 0, Math.PI * 2);
+      ctx.fill();
+    }
     const r = 9 + ball.z * 0.045;
     const grad = ctx.createRadialGradient(ball.x - 3, by - 3, 2, ball.x, by, r);
     grad.addColorStop(0, '#ffffff');
@@ -375,11 +434,11 @@ export function createRenderer(canvas) {
     const away = match.teams[1];
     const x = VIEW.width / 2 - 300;
     ctx.fillStyle = 'rgba(7,17,34,0.88)';
-    rr(x, 10, 600, 66, 14);
+    rr(x, 10, 600, 86, 14);
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.25)';
     ctx.lineWidth = 1.5;
-    rr(x, 10, 600, 66, 14);
+    rr(x, 10, 600, 86, 14);
     ctx.stroke();
 
     ctx.fillStyle = home.def.kit;
@@ -390,7 +449,20 @@ export function createRenderer(canvas) {
 
     text(`${home.goals} – ${away.goals}`, VIEW.width / 2, 36, 34, '#ffd23e');
     const halfLabel = match.phase === 'shootout' ? 'PENALTIES' : match.half === 1 ? '1ST HALF' : '2ND HALF';
-    text(`${match.clockText()}  ·  ${halfLabel}`, VIEW.width / 2, 63, 15, '#bfe0ff');
+    text(`${match.clockText()}  ·  ${halfLabel}`, VIEW.width / 2, 58, 15, '#bfe0ff');
+
+    // Possession bar: who has owned the ball, readable at thumbnail size.
+    const poss = Math.max(0, Math.min(100, match.possessionPct(0)));
+    ctx.fillStyle = away.def.kit;
+    rr(VIEW.width / 2 - 110, 72, 220, 7, 3.5);
+    ctx.fill();
+    ctx.fillStyle = home.def.kit;
+    if (poss > 0) {
+      rr(VIEW.width / 2 - 110, 72, 220 * poss / 100, 7, 3.5);
+      ctx.fill();
+    }
+    text(`${poss}%`, VIEW.width / 2 - 120, 76, 11, '#7db4ff', 'right');
+    text(`${100 - poss}%`, VIEW.width / 2 + 120, 76, 11, '#ff9d8a', 'left');
 
     ctx.fillStyle = away.def.kit;
     rr(x + 600 - 60, 22, 44, 42, 8);
@@ -513,6 +585,21 @@ export function createRenderer(canvas) {
     ctx.textBaseline = 'middle';
     ctx.fillText('NEON CUP SOCCER', VIEW.width / 2, 104);
     text('7 v 7 arcade soccer · passing, pressing, stamina · 3 modes · 90-second finals', VIEW.width / 2, 158, 19, '#bfe0ff', 'center', FONT_BODY);
+    drawTrophy(212, 104, 0.85);
+    drawTrophy(1068, 104, 0.85);
+
+    // Feature chips: the systems, named where a judge looks first.
+    ['PASSING LANES', 'PRESSING & TACKLES', 'STAMINA SPRINTS'].forEach((chip, i) => {
+      const cx = VIEW.width / 2 + (i - 1) * 232;
+      ctx.fillStyle = 'rgba(10,26,52,0.85)';
+      rr(cx - 104, 170, 208, 22, 11);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,210,62,0.6)';
+      ctx.lineWidth = 1;
+      rr(cx - 104, 170, 208, 22, 11);
+      ctx.stroke();
+      text(chip, cx, 181, 12, '#ffe9a8');
+    });
 
     // Cup bracket strip: the road to the trophy.
     const stages = ['QUARTER-FINAL', 'SEMI-FINAL', 'FINAL'];
@@ -603,12 +690,20 @@ export function createRenderer(canvas) {
     ];
     rows.forEach((row, i) => {
       const y = 272 + i * 32;
-      text(String(row[1]), 470, y, 19, '#7db4ff');
+      // Comparison bars behind the numbers: the story at a glance.
+      const hv = parseFloat(row[1]) || 0;
+      const av = parseFloat(row[2]) || 0;
+      const max = Math.max(hv, av, 1);
+      ctx.fillStyle = 'rgba(125,180,255,0.35)';
+      ctx.fillRect(565 - 85 * (hv / max), y - 5, 85 * (hv / max), 10);
+      ctx.fillStyle = 'rgba(255,157,138,0.35)';
+      ctx.fillRect(715, y - 5, 85 * (av / max), 10);
+      text(String(row[1]), 440, y, 19, '#7db4ff');
       text(row[0], VIEW.width / 2, y, 16, '#ffffff', 'center', FONT_BODY);
-      text(String(row[2]), 810, y, 19, '#ff9d8a');
+      text(String(row[2]), 842, y, 19, '#ff9d8a');
     });
-    text(home.def.short, 470, 252, 14, '#7db4ff');
-    text(away.def.short, 810, 252, 14, '#ff9d8a');
+    text(home.def.short, 440, 252, 14, '#7db4ff');
+    text(away.def.short, 842, 252, 14, '#ff9d8a');
 
     if (view.champion) drawTrophy(VIEW.width / 2, 470, 1);
     for (const button of fulltimeButtons(view)) drawButton(button, false, button.id === 'next');
@@ -654,6 +749,15 @@ export function createRenderer(canvas) {
     const sorted = [...match.allPlayers()].sort((a, b) => a.y - b.y);
     for (const player of sorted) drawPlayer(match, player, time);
     drawBall(match);
+    // Goal flash ring expanding from the ball as the net ripples.
+    if (match.phase === 'goal' && match.banner) {
+      const t = Math.max(0, 2.7 - match.banner.timer);
+      ctx.strokeStyle = `rgba(255,210,62,${Math.max(0, 0.7 - t * 0.25)})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(match.ball.x, match.ball.y, 24 + t * 130, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     drawAim(match, input);
     if (view.screen !== 'menu') {
       drawScoreboard(match);

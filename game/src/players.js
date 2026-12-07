@@ -21,6 +21,7 @@ export function createTeam(teamDef, teamIndex) {
     faceX: teamIndex === 0 ? 1 : -1,
     faceY: 0,
     stamina: 100,
+    sprinting: false,
     tackleTimer: 0,
     controlTimer: 0,
     diveTimer: 0,
@@ -64,6 +65,7 @@ export function movePlayer(player, tx, ty, dt, sprint) {
   const tired = player.stamina <= 4;
   let speed = PLAYER.walkSpeed * player.speedScale;
   const sprinting = sprint && !tired && dist > 26;
+  player.sprinting = sprinting;
   if (sprinting) {
     speed = PLAYER.sprintSpeed * player.speedScale;
     player.stamina = Math.max(0, player.stamina - PLAYER.staminaDrain * dt);
@@ -100,6 +102,7 @@ export function drivePlayer(player, moveX, moveY, dt, sprint) {
   const moving = Math.hypot(moveX, moveY) > 0.05;
   const tired = player.stamina <= 4;
   let speed = PLAYER.walkSpeed;
+  player.sprinting = sprint && moving && !tired;
   if (sprint && moving && !tired) {
     speed = PLAYER.sprintSpeed;
     player.stamina = Math.max(0, player.stamina - PLAYER.staminaDrain * dt);

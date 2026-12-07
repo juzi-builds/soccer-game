@@ -34,7 +34,7 @@ function isCoverMoment(match) {
   if (match.phase !== 'play' || match.minutes < 50 || match.banner) return false;
   const ball = match.ball;
   if (ball.shotBy !== 0 || ball.owner) return false;
-  if (ball.z < 8) return false;
+  if (ball.z < 14) return false;
   const dir = match.attackDir(0);
   const progress = dir > 0 ? ball.x : 1280 - ball.x;
   if (progress < 800) return false;
