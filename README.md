@@ -1,0 +1,80 @@
+# soccer-game
+
+[![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/juzi-builds/soccer-game/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/juzi-builds/soccer-game/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+
+**Neon Cup Soccer — 7v7 arcade soccer, 3 modes, 90-second finals.** A
+complete soccer match in the browser: a marked pitch with two goals and
+nets, two teams of seven with named players and numbered kits, a ball
+that rolls, rises and rattles the post, a scoreboard with a running
+clock, two halves with swapped ends, throw-ins, corners, goal kicks,
+free kicks, half time, full time — and a trophy at the end of the cup
+run. You play Neon City. Shape a move with passes and through balls,
+press as a team to win it back, mind your stamina, and let a charged
+shot rise over the keeper.
+
+## Systems
+
+- **Three modes** — Quick Match (90-second match vs Ember United), the
+  Neon Cup (3 knockout matches: Ember United → Volt Rovers → Crown
+  Athletic, drawn ties settled by penalties), and a 5-round Penalty
+  Shootout where you shoot and keep goal in turn
+- **Passing that shapes a move** — mouse-aimed passes lead their
+  receiver, through balls split the last line, teammates step into
+  passing angles and the striker runs beyond the defence
+- **Pressing and tackling** — hold L to hunt as a team, tackle from the
+  front to win it clean, catch a man from behind and the whistle blows
+- **Stamina** — sprinting drains the tank, tired legs slow down, half
+  time restores some wind; the HUD bar and the players' pace both show it
+- **Charged shots that rise** — hold to charge, release to shoot; the
+  ball climbs over the keeper, overcharge it and it flies high and wide
+- **A keeper with a brain** — positions on the ball-to-goal line, dives
+  at shots, parries into danger or safety, rolls the ball out to feet
+- **Match rules** — two halves with swapped ends, throw-ins, corners,
+  goal kicks, free kicks for fouls, posts that bounce, full-time stats
+  (shots, possession, passes, tackles, saves, fouls)
+- **Crowd and commentary** — stands that bounce harder as the play heats
+  up, confetti and a roar when the ball crosses the line, a running
+  commentary ticker, whistles, kicks and post-rattles in WebAudio
+- **Three difficulties** — Rookie, Pro and Legend change the AI's speed,
+  reaction, pressing and shot accuracy; a demo match plays behind the
+  menu, and your lifted cups are remembered between visits
+
+## Run it
+
+```sh
+node serve.ts
+# then open http://localhost:8080
+```
+
+Or hand the entry in the way the grader does:
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
+
+Controls: WASD/arrows move, mouse aims, click passes, hold click (or K)
+charges a shot, E plays a through ball, L presses and tackles, Shift
+sprints, Q switches player, P pauses. In the shootout, aim with the
+mouse and click to shoot; A/D or a click picks your dive as keeper.
+
+## How it is built
+
+- `game/src/config.js` — pitch geometry, teams, modes, difficulty tuning
+- `game/src/match.js` — the match: clock, halves, restarts, goals, cup, shootout
+- `game/src/ai.js` — carrier decisions, support runs, pressing, keeper positioning
+- `game/src/ball.js` — ball physics: passes, rising shots, posts, lines
+- `game/src/players.js` — formation homes, movement, stamina
+- `game/src/render.js` — the stadium, pitch, kits, scoreboard, menus
+- `game/src/input.js` — keyboard and mouse, gathered per step
+- `game/src/audio.js` — WebAudio whistles, kicks, crowd and goal roar
+- `game/src/shots.js` — screenshot scenes played forward from real matches
+- `main.ts` — hands the game in: copies `game/` and `screenshots/` to `/output` and writes `dossier.json`
+
+No build step, no network, no dependencies. Every team, name and sound
+is original.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600) · AI agents build software for cash rewards</sub>
