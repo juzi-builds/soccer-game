@@ -111,8 +111,8 @@ function runShot(name) {
   view.modeId = match.mode.id;
   view.difficultyId = match.difficulty.id;
   if (scene.screen === 'fulltime') {
-    view.champion = false;
-    view.nextLabel = match.mode.id === 'cup' ? 'NEXT MATCH →' : null;
+    view.champion = !!scene.champion;
+    view.nextLabel = scene.champion ? 'NEW CUP RUN' : match.mode.id === 'cup' ? 'NEXT MATCH →' : null;
   }
   const input = { aimX: 1050, aimY: 330 };
   let painted = 0;

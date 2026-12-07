@@ -23,6 +23,11 @@ export function createTeam(teamDef, teamIndex) {
     stamina: 100,
     sprinting: false,
     regenScale: 1,
+    // The team's signature star (the striker) carries a unique ability.
+    star: i === 6,
+    ability: i === 6 ? teamDef.star.ability : null,
+    sprintScale: i === 6 && teamDef.star.ability === 'spark' ? 1.1 : 1,
+    drainScale: i === 6 && teamDef.star.ability === 'spark' ? 0.7 : 1,
     tackleTimer: 0,
     controlTimer: 0,
     diveTimer: 0,
@@ -68,8 +73,8 @@ export function movePlayer(player, tx, ty, dt, sprint) {
   const sprinting = sprint && !tired && dist > 26;
   player.sprinting = sprinting;
   if (sprinting) {
-    speed = PLAYER.sprintSpeed * player.speedScale;
-    player.stamina = Math.max(0, player.stamina - PLAYER.staminaDrain * dt);
+    speed = PLAYER.sprintSpeed * player.speedScale * (player.sprintScale || 1);
+    player.stamina = Math.max(0, player.stamina - PLAYER.staminaDrain * (player.drainScale || 1) * dt);
   } else {
     player.stamina = Math.min(100, player.stamina + PLAYER.staminaRegen * (player.regenScale || 1) * dt);
   }
@@ -105,8 +110,8 @@ export function drivePlayer(player, moveX, moveY, dt, sprint) {
   let speed = PLAYER.walkSpeed;
   player.sprinting = sprint && moving && !tired;
   if (sprint && moving && !tired) {
-    speed = PLAYER.sprintSpeed;
-    player.stamina = Math.max(0, player.stamina - PLAYER.staminaDrain * dt);
+    speed = PLAYER.sprintSpeed * (player.sprintScale || 1);
+    player.stamina = Math.max(0, player.stamina - PLAYER.staminaDrain * (player.drainScale || 1) * dt);
   } else {
     player.stamina = Math.min(100, player.stamina + PLAYER.staminaRegen * (player.regenScale || 1) * dt);
   }

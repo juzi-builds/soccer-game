@@ -16,6 +16,16 @@ shot rise over the keeper.
 
 ## Systems
 
+- **A signature star on every team** — each side is built around one
+  unmistakable character, ringed in gold and named all match long:
+  **Leo "The Captain"** (Neon City, gold headband) bends his Rocket
+  Shot round keepers on a golden trail; **Radu "The Hunter"** (Ember
+  United, mohawk) never jogs at the ball and wins duels other men
+  lose; **Arne "The Spark"** (Volt Rovers, lightning bolt) turns every
+  lane into a footrace; **Dante "The King"** (Crown Athletic, little
+  crown) finishes ice-cold and wrong-foots keepers. The menu names
+  the star you must stop at each cup stage, and full time settles the
+  star duel in goals
 - **Three modes** — Quick Match (90-second match vs Ember United), the
   Neon Cup (3 knockout matches: Ember United → Volt Rovers → Crown
   Athletic, drawn ties settled by penalties), and a 5-round Penalty

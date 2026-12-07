@@ -47,7 +47,7 @@ export function createMatch(rng, audio) {
   };
 
   function freshStats() {
-    return { shots: 0, onTarget: 0, passes: 0, passAtt: 0, tackles: 0, fouls: 0, possession: 0, saves: 0 };
+    return { shots: 0, onTarget: 0, passes: 0, passAtt: 0, tackles: 0, fouls: 0, possession: 0, saves: 0, starGoals: 0 };
   }
 
   match.attackDir = (team) => {
@@ -163,15 +163,20 @@ export function createMatch(rng, audio) {
   }
 
   function doShoot(carrier, aimX, aimY, power) {
-    const speed = BALL.shotSpeedMin + (BALL.shotSpeedMax - BALL.shotSpeedMin) * power;
-    const lift = power * power * 320;
+    // Signature stars shoot their own way: Leo's Rocket Shot flies
+    // harder and bends more; Dante's finishing is ice-cold.
+    const rocket = carrier.star && carrier.ability === 'rocket';
+    const powerEff = rocket ? Math.min(1.15, power * 1.12) : power;
+    const speed = BALL.shotSpeedMin + (BALL.shotSpeedMax - BALL.shotSpeedMin) * powerEff;
+    const lift = powerEff * powerEff * 320;
     // Curl: aim at a corner and the ball bends back toward the middle,
     // the classic far-post finish. Stronger shots bend more.
     const dir = match.attackDir(carrier.team);
     const off = clamp((aimY - PITCH.centerY) / PITCH.goalHalf, -1, 1);
-    const curl = -off * 0.85 * dir * (0.5 + power * 0.7);
+    const curl = -off * 0.85 * dir * (0.5 + powerEff * 0.7) * (rocket ? 1.5 : 1);
     kickBall(match.ball, carrier, aimX, aimY, speed, lift, curl);
     match.ball.shotBy = carrier.team;
+    match.ball.starShot = carrier.star ? carrier.ability : null;
     match.ball.passTarget = null;
     match.pendingReceiver = null;
     const stats = match.stats[carrier.team];
@@ -185,7 +190,9 @@ export function createMatch(rng, audio) {
     }
     audio.kick(power);
     match.crowdLevel = Math.min(1, match.crowdLevel + 0.35);
-    say(power > 0.75 ? `${carrier.name} lets fly!` : `${carrier.name} shoots!`);
+    if (rocket && rng.chance(0.75)) say(`${carrier.name} unleashes the Rocket Shot!`);
+    else if (carrier.star && carrier.ability === 'finisher') say(`${carrier.name}, ice-cold as ever!`);
+    else say(power > 0.75 ? `${carrier.name} lets fly!` : `${carrier.name} shoots!`);
   }
 
   function attemptTackle(tackler, carrier) {
@@ -196,13 +203,15 @@ export function createMatch(rng, audio) {
       tackler.tackleTimer = 0.3;
       return;
     }
-    tackler.tackleTimer = PLAYER.tackleCooldown;
+    tackler.tackleTimer = PLAYER.tackleCooldown * (tackler.star && tackler.ability === 'hunter' ? 0.7 : 1);
     const dist = distance(tackler, carrier);
     if (dist > PLAYER.tackleRange + 14) return;
     // Tackling from behind is desperate: it wins less and fouls more.
     const behind = (tackler.x - carrier.x) * carrier.faceX + (tackler.y - carrier.y) * carrier.faceY < -6;
     const skill = tackler.team === 1 ? match.difficulty.press : 1;
-    const winChance = clamp((behind ? 0.24 : 0.44) * skill, 0.08, 0.8);
+    // Radu the Hunter wins duels other men lose.
+    const hunterBonus = tackler.star && tackler.ability === 'hunter' ? 0.08 : 0;
+    const winChance = clamp((behind ? 0.24 : 0.44) * skill + hunterBonus, 0.08, 0.85);
     audio.tackle();
     if (rng.chance(winChance)) {
       match.ball.owner = tackler;
@@ -311,6 +320,7 @@ export function createMatch(rng, audio) {
     match.teams[scoringTeam].goals += 1;
     const scorer = ball.lastTouch && ball.lastTouch.team === scoringTeam ? ball.lastTouch : match.teams[scoringTeam].players[6];
     match.lastScorer = scorer;
+    if (scorer.star) match.stats[scoringTeam].starGoals += 1;
     match.phase = 'goal';
     match.phaseTimer = 2.7;
     setBanner('GOAL!', `${scorer.name} scores for ${match.teams[scoringTeam].def.name}`, 2.7);
@@ -629,7 +639,8 @@ export function createMatch(rng, audio) {
       if (heading && distGoal < 175) {
         const t = distGoal / Math.max(Math.abs(ball.vx), 1);
         const crossY = ball.y + ball.vy * t;
-        const reach = (keeper.team === 1 ? match.difficulty.gkReach : 1.02) * 42;
+        // Dante's finishing wrong-foots keepers: their reach shrinks.
+        const reach = (keeper.team === 1 ? match.difficulty.gkReach : 1.02) * 42 * (ball.starShot === 'finisher' ? 0.78 : 1);
         keeper.diveTimer = 0.35;
         keeper.diveDirY = crossY < keeper.y ? -1 : 1;
         movePlayer(keeper, goal.x - match.attackDir(keeper.team) * -14, crossY, dt, false);

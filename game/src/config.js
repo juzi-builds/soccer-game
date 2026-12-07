@@ -74,6 +74,7 @@ export const HOME_TEAM = {
   trim: '#ffffff',
   pattern: 'plain',
   gkKit: '#ffd23e',
+  star: { name: 'Leo', title: 'The Captain', ability: 'rocket', label: 'Rocket Shot' },
   names: ['Milo', 'Ren', 'Theo', 'Kai', 'Juno', 'Santi', 'Leo'],
 };
 
@@ -81,18 +82,21 @@ export const CUP_OPPONENTS = [
   {
     id: 'ember', name: 'Ember United', short: 'EMB',
     kit: '#e83a30', kitDark: '#a51f18', trim: '#ffffff', gkKit: '#39d353', pattern: 'sash',
+    star: { name: 'Radu', title: 'The Hunter', ability: 'hunter', label: 'Relentless Press' },
     names: ['Vasko', 'Piotr', 'Dario', 'Emre', 'Luka', 'Niko', 'Radu'],
     blurb: 'Quarter-final · a pressing side that hunts in pairs',
   },
   {
     id: 'volt', name: 'Volt Rovers', short: 'VOL',
     kit: '#8b3dff', kitDark: '#5b21b6', trim: '#ffe45e', gkKit: '#ff8a3d', pattern: 'stripes',
+    star: { name: 'Arne', title: 'The Spark', ability: 'spark', label: 'Lightning Sprint' },
     names: ['Oskar', 'Felix', 'Bruno', 'Timo', 'Hugo', 'Caspar', 'Arne'],
     blurb: 'Semi-final · fast counters down both wings',
   },
   {
     id: 'crown', name: 'Crown Athletic', short: 'CRN',
     kit: '#f5b301', kitDark: '#9a6a00', trim: '#1c2430', gkKit: '#e83a30', pattern: 'hoops',
+    star: { name: 'Dante', title: 'The King', ability: 'finisher', label: 'Ice-Cold Finisher' },
     names: ['Aurelio', 'Marco', 'Silvio', 'Enzo', 'Luca', 'Fabio', 'Dante'],
     blurb: 'The final · champions who rarely waste a chance',
   },

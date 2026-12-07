@@ -72,7 +72,9 @@ export function shotAim(match, carrier, rng) {
   const angle = Math.abs(carrier.y - PITCH.centerY);
   if (dist > 330 || angle > PITCH.goalHalf + 130) return null;
   const side = carrier.y < PITCH.centerY ? 1 : -1;
-  const aimY = PITCH.centerY + side * PITCH.goalHalf * rng.range(0.28, 0.66);
+  // Dante picks the corner like he is placing the ball there by hand.
+  const spread = carrier.star && carrier.ability === 'finisher' ? rng.range(0.55, 0.8) : rng.range(0.28, 0.66);
+  const aimY = PITCH.centerY + side * PITCH.goalHalf * spread;
   return { x: goal.x + dir * 14, y: aimY, dist };
 }
 
@@ -89,7 +91,10 @@ export function carrierIntent(match, carrier, rng) {
 
   const shot = shotAim(match, carrier, rng);
   const settledShot = !(carrier.controlTimer > 0.1) || shot?.dist < 170;
-  if (shot && settledShot && (shot.dist < 215 || (pressure < 62 && shot.dist < 250))) {
+  // Leo backs his Rocket Shot from distances others would not try.
+  const rocketRange = carrier.star && carrier.ability === 'rocket' ? 248 : 215;
+  const pressRange = carrier.star && carrier.ability === 'rocket' ? 278 : 250;
+  if (shot && settledShot && (shot.dist < rocketRange || (pressure < 62 && shot.dist < pressRange))) {
     return { action: { kind: 'shoot', aim: shot }, moveTo: goal, sprint: false };
   }
 
@@ -113,7 +118,9 @@ export function carrierIntent(match, carrier, rng) {
     tx = carrier.x + dir * 160;
   }
   ty = clamp(ty, PITCH.top + 34, PITCH.bottom - 34);
-  const sprint = pressure > 120 && carrier.stamina > 30;
+  // Arne the Spark turns every open lane into a footrace.
+  const sprintGate = carrier.star && carrier.ability === 'spark' ? 70 : 120;
+  const sprint = pressure > sprintGate && carrier.stamina > 30;
   return { action: null, moveTo: { x: tx, y: ty }, sprint, pressured: underPress, difficulty: diff };
 }
 
@@ -171,7 +178,8 @@ export function defenderIntent(match, player, rank, pressBoost) {
     const lead = clamp(distance(player, carrier) / PLAYER.sprintSpeed, 0.1, 0.7);
     return {
       moveTo: { x: carrier.x + carrier.vx * lead * 0.6, y: carrier.y + carrier.vy * lead * 0.6 },
-      sprint: pressReach > 0.7 || distance(player, carrier) > 90,
+      // Radu the Hunter never jogs at the ball.
+      sprint: pressReach > 0.7 || distance(player, carrier) > 90 || (player.star && player.ability === 'hunter'),
       hunt: true,
     };
   }

@@ -18,6 +18,7 @@ export function createBall() {
     passTarget: null, // intended receiver of a pass in flight
     shotBy: null, // team index if this flight is a shot on goal
     curl: 0, // lateral bend on a shot, -1..1, decays in flight
+    starShot: null, // ability id when a team's star struck this shot
     trail: [],
   };
 }
@@ -37,6 +38,7 @@ export function placeBall(ball, x, y) {
   ball.passTarget = null;
   ball.shotBy = null;
   ball.curl = 0;
+  ball.starShot = null;
   ball.trail.length = 0;
 }
 
@@ -75,6 +77,7 @@ export function passBall(ball, from, receiver, through) {
   kickBall(ball, from, tx, ty, speed, 0);
   ball.passTarget = receiver;
   ball.shotBy = null;
+  ball.starShot = null;
 }
 
 // One simulation step for a free ball. Returns an event string when the
