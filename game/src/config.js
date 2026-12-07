@@ -27,13 +27,13 @@ PITCH.height = PITCH.bottom - PITCH.top;
 export const STEP = 1 / 60;
 
 export const PLAYER = {
-  radius: 15,
+  radius: 17,
   walkSpeed: 208,
   sprintSpeed: 302,
   carrierSpeed: 198,
   accel: 1500,
-  staminaDrain: 26, // per second while sprinting
-  staminaRegen: 13, // per second while not sprinting
+  staminaDrain: 32, // per second while sprinting
+  staminaRegen: 10, // per second while not sprinting
   tiredSpeed: 0.72, // speed multiplier once stamina is empty
   tackleRange: 34,
   tackleCooldown: 1.15,
@@ -55,15 +55,53 @@ export const BALL = {
 
 // Formation anchors for one team attacking +x, as fractions of the half
 // pitch (x) and half height (y). The whole shape slides with the ball.
-export const FORMATION = [
-  { role: 'GK', x: -0.93, y: 0.0 },
-  { role: 'DF', x: -0.62, y: -0.42 },
-  { role: 'DF', x: -0.62, y: 0.42 },
-  { role: 'MF', x: -0.30, y: -0.55 },
-  { role: 'MF', x: -0.22, y: 0.0 },
-  { role: 'MF', x: -0.30, y: 0.55 },
-  { role: 'ST', x: -0.04, y: 0.0 },
+// Three shapes, three ways to play: balanced keeps the midfield three,
+// attack fields a second striker, fortress drops a third defender in.
+// Slot 6 is always the signature star striker.
+export const FORMATIONS = [
+  {
+    id: 'balanced', label: '2-3-1', name: 'BALANCED',
+    slots: [
+      { role: 'GK', x: -0.93, y: 0.0 },
+      { role: 'DF', x: -0.62, y: -0.42 },
+      { role: 'DF', x: -0.62, y: 0.42 },
+      { role: 'MF', x: -0.30, y: -0.55 },
+      { role: 'MF', x: -0.22, y: 0.0 },
+      { role: 'MF', x: -0.30, y: 0.55 },
+      { role: 'ST', x: -0.04, y: 0.0 },
+    ],
+  },
+  {
+    id: 'attack', label: '2-2-2', name: 'ATTACK',
+    slots: [
+      { role: 'GK', x: -0.93, y: 0.0 },
+      { role: 'DF', x: -0.58, y: -0.40 },
+      { role: 'DF', x: -0.58, y: 0.40 },
+      { role: 'MF', x: -0.28, y: -0.52 },
+      { role: 'MF', x: -0.20, y: 0.0 },
+      { role: 'ST', x: -0.08, y: 0.30 },
+      { role: 'ST', x: -0.03, y: -0.10 },
+    ],
+  },
+  {
+    id: 'fortress', label: '3-2-1', name: 'FORTRESS',
+    slots: [
+      { role: 'GK', x: -0.93, y: 0.0 },
+      { role: 'DF', x: -0.66, y: -0.52 },
+      { role: 'DF', x: -0.68, y: 0.0 },
+      { role: 'DF', x: -0.66, y: 0.52 },
+      { role: 'MF', x: -0.32, y: -0.42 },
+      { role: 'MF', x: -0.32, y: 0.42 },
+      { role: 'ST', x: -0.05, y: 0.0 },
+    ],
+  },
 ];
+
+export const FORMATION = FORMATIONS[0].slots;
+
+export function formationById(id) {
+  return FORMATIONS.find((f) => f.id === id) || FORMATIONS[0];
+}
 
 export const HOME_TEAM = {
   id: 'neon',
@@ -76,6 +114,10 @@ export const HOME_TEAM = {
   gkKit: '#ffd23e',
   star: { name: 'Leo', title: 'The Captain', ability: 'rocket', label: 'Rocket Shot' },
   names: ['Milo', 'Ren', 'Theo', 'Kai', 'Juno', 'Santi', 'Leo'],
+  bench: [
+    { name: 'Finn', number: 12 }, { name: 'Owen', number: 14 },
+    { name: 'Ravi', number: 15 }, { name: 'Cole', number: 16 },
+  ],
 };
 
 export const CUP_OPPONENTS = [
@@ -84,6 +126,11 @@ export const CUP_OPPONENTS = [
     kit: '#e83a30', kitDark: '#a51f18', trim: '#ffffff', gkKit: '#39d353', pattern: 'sash',
     star: { name: 'Radu', title: 'The Hunter', ability: 'hunter', label: 'Relentless Press' },
     names: ['Vasko', 'Piotr', 'Dario', 'Emre', 'Luka', 'Niko', 'Radu'],
+    bench: [
+      { name: 'Igor', number: 12 }, { name: 'Stefan', number: 14 },
+      { name: 'Milan', number: 15 }, { name: 'Tomas', number: 16 },
+    ],
+    formation: 'balanced',
     blurb: 'Quarter-final · a pressing side that hunts in pairs',
   },
   {
@@ -91,6 +138,11 @@ export const CUP_OPPONENTS = [
     kit: '#8b3dff', kitDark: '#5b21b6', trim: '#ffe45e', gkKit: '#ff8a3d', pattern: 'stripes',
     star: { name: 'Arne', title: 'The Spark', ability: 'spark', label: 'Lightning Sprint' },
     names: ['Oskar', 'Felix', 'Bruno', 'Timo', 'Hugo', 'Caspar', 'Arne'],
+    bench: [
+      { name: 'Lars', number: 12 }, { name: 'Nils', number: 14 },
+      { name: 'Emil', number: 15 }, { name: 'Jonas', number: 16 },
+    ],
+    formation: 'attack',
     blurb: 'Semi-final · fast counters down both wings',
   },
   {
@@ -98,6 +150,11 @@ export const CUP_OPPONENTS = [
     kit: '#f5b301', kitDark: '#9a6a00', trim: '#1c2430', gkKit: '#e83a30', pattern: 'hoops',
     star: { name: 'Dante', title: 'The King', ability: 'finisher', label: 'Ice-Cold Finisher' },
     names: ['Aurelio', 'Marco', 'Silvio', 'Enzo', 'Luca', 'Fabio', 'Dante'],
+    bench: [
+      { name: 'Paolo', number: 12 }, { name: 'Rocco', number: 14 },
+      { name: 'Vito', number: 15 }, { name: 'Nino', number: 16 },
+    ],
+    formation: 'fortress',
     blurb: 'The final · champions who rarely waste a chance',
   },
 ];

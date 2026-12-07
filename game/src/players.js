@@ -1,12 +1,13 @@
 // Players: who is on the pitch, where their formation home is, and how
 // stamina shapes what they can still do late in a match.
 
-import { FORMATION, PITCH, PLAYER } from './config.js';
+import { formationById, PITCH, PLAYER } from './config.js';
 
 let nextPlayerId = 1;
 
-export function createTeam(teamDef, teamIndex) {
-  const players = FORMATION.map((slot, i) => ({
+export function createTeam(teamDef, teamIndex, formationId) {
+  const formation = formationById(formationId || teamDef.formation);
+  const players = formation.slots.map((slot, i) => ({
     id: nextPlayerId++,
     team: teamIndex,
     role: slot.role,
@@ -38,7 +39,19 @@ export function createTeam(teamDef, teamIndex) {
     wantSprint: false,
     speedScale: 1,
   }));
-  return { def: teamDef, index: teamIndex, players, goals: 0 };
+  // An 11-man squad: seven on the pitch, four named substitutes waiting
+  // for tired legs. A substitution swaps the identity in place, so the
+  // slot, the shape and the human's controlled player never break.
+  return {
+    def: teamDef,
+    index: teamIndex,
+    players,
+    goals: 0,
+    formation,
+    bench: (teamDef.bench || []).map((b) => ({ ...b })),
+    subsUsed: 0,
+    subCooldownUntil: 0, // match minute before which no further change
+  };
 }
 
 // The point a player drifts back to: their formation slot, slid toward

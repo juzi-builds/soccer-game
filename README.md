@@ -4,15 +4,16 @@
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/juzi-builds/soccer-game/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/juzi-builds/soccer-game/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 
-**Neon Cup Soccer — 7v7 arcade soccer, 3 modes, 90-second finals.** A
-complete soccer match in the browser: a marked pitch with two goals and
-nets, two teams of seven with named players and numbered kits, a ball
-that rolls, rises and rattles the post, a scoreboard with a running
-clock, two halves with swapped ends, throw-ins, corners, goal kicks,
-free kicks, half time, full time — and a trophy at the end of the cup
-run. You play Neon City. Shape a move with passes and through balls,
-press as a team to win it back, mind your stamina, and let a charged
-shot rise over the keeper.
+**Neon Cup Soccer — 7v7 arcade soccer with formations, 11-man squads,
+signature stars and 90-second finals.** A complete soccer match in the
+browser: a marked pitch with two goals and nets, two teams of seven
+picked from 44 named players in numbered kits, a ball that rolls, rises
+and rattles the post, a scoreboard with a running clock, two halves
+with swapped ends, throw-ins, corners, goal kicks, free kicks, half
+time, substitutions, full time — and a trophy at the end of the cup
+run. You play Neon City. Pick your shape, shape a move with passes and
+through balls, press as a team to win it back, mind your stamina, and
+let a charged shot rise over the keeper.
 
 ## Systems
 
@@ -24,8 +25,19 @@ shot rise over the keeper.
   lose; **Arne "The Spark"** (Volt Rovers, lightning bolt) turns every
   lane into a footrace; **Dante "The King"** (Crown Athletic, little
   crown) finishes ice-cold and wrong-foots keepers. The menu names
-  the star you must stop at each cup stage, and full time settles the
-  star duel in goals
+  the star you must stop at each cup stage, full time settles the
+  star duel in goals, and a star's signature moment is announced
+  under the scoreboard as it happens — Rocket Shot, Relentless
+  Press, Lightning Sprint, Ice-Cold Finisher
+- **Three formations** — pick your shape on the menu: 2-3-1 Balanced
+  keeps the midfield three, 2-2-2 Attack fields a second striker on
+  the last line, 3-2-1 Fortress drops a third defender in. Each cup
+  opponent brings its own shape, so the road to the trophy is three
+  different tactical problems
+- **11-man squads and substitutions** — every team names a full squad
+  of eleven; when a starter's legs fade in the second half the bench
+  sends on fresh ones (three changes a side), announced in commentary
+  and counted at full time
 - **Three modes** — Quick Match (90-second match vs Ember United), the
   Neon Cup (3 knockout matches: Ember United → Volt Rovers → Crown
   Athletic, drawn ties settled by penalties), and a 5-round Penalty
@@ -51,7 +63,8 @@ shot rise over the keeper.
   at shots, parries into danger or safety, rolls the ball out to feet
 - **Match rules** — two halves with swapped ends, throw-ins, corners,
   goal kicks, free kicks for fouls, posts that bounce, full-time stats
-  (shots, possession, passes, tackles, saves, fouls)
+  (shots, possession, passes, tackles, saves, substitutions, fouls,
+  formations)
 - **Crowd and commentary** — stands that bounce harder as the play heats
   up, confetti and a roar when the ball crosses the line, a running
   commentary ticker, whistles, kicks and post-rattles in WebAudio

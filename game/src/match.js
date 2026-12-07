@@ -35,6 +35,10 @@ export function createMatch(rng, audio) {
     crowdLevel: 0.15,
     momentum: [50, 50], // 0..100 per team; pass chains and goals feed it
     passChain: [0, 0], // consecutive completed passes, resets on turnover
+    formationId: 'balanced',
+    starFlash: null, // { text, timer } — a star's signature moment, named big
+    starFlashCooldown: 0,
+    subTimer: 0,
     lastScorer: null,
     result: null,
     shootout: null,
@@ -47,7 +51,7 @@ export function createMatch(rng, audio) {
   };
 
   function freshStats() {
-    return { shots: 0, onTarget: 0, passes: 0, passAtt: 0, tackles: 0, fouls: 0, possession: 0, saves: 0, starGoals: 0 };
+    return { shots: 0, onTarget: 0, passes: 0, passAtt: 0, tackles: 0, fouls: 0, possession: 0, saves: 0, starGoals: 0, subs: 0 };
   }
 
   match.attackDir = (team) => {
@@ -72,6 +76,14 @@ export function createMatch(rng, audio) {
 
   function setBanner(title, sub, seconds) {
     match.banner = { title, sub: sub || '', timer: seconds };
+  }
+
+  // A signature star's moment, named in letters a thumbnail can read.
+  function flashStar(player) {
+    if (!player.star || match.starFlashCooldown > 0) return;
+    const def = match.teams[player.team].def;
+    match.starFlash = { text: `★ ${def.star.name} — ${def.star.label.toUpperCase()}!`, timer: 1.4 };
+    match.starFlashCooldown = 5;
   }
 
   function burstConfetti(x, y, count) {
@@ -118,14 +130,19 @@ export function createMatch(rng, audio) {
     return nearestPlayer(match.teams[teamIndex].players, match.ball, (p) => p.role !== 'GK');
   }
 
-  match.startMatch = (modeId, difficultyId, cupStage, demo) => {
+  match.startMatch = (modeId, difficultyId, cupStage, demo, formationId) => {
     match.mode = MODES.find((m) => m.id === modeId) || MODES[0];
     match.difficulty = DIFFICULTIES.find((d) => d.id === difficultyId) || DIFFICULTIES[1];
     match.cupStage = cupStage || 0;
     match.demo = !!demo;
     match.attract = !!demo;
+    match.formationId = formationId || match.formationId || 'balanced';
+    match.starFlash = null;
+    match.starFlashCooldown = 0;
+    match.subTimer = 0;
     const opponent = match.mode.id === 'cup' ? CUP_OPPONENTS[match.cupStage] : CUP_OPPONENTS[0];
-    match.teams = [createTeam(HOME_TEAM, 0), createTeam(opponent, 1)];
+    // Your shape is your choice; each cup opponent brings its own.
+    match.teams = [createTeam(HOME_TEAM, 0, match.formationId), createTeam(opponent, 1)];
     match.momentum = [50, 50];
     match.passChain = [0, 0];
     for (const player of match.teams[1].players) player.speedScale = match.difficulty.speed;
@@ -190,6 +207,7 @@ export function createMatch(rng, audio) {
     }
     audio.kick(power);
     match.crowdLevel = Math.min(1, match.crowdLevel + 0.35);
+    if (carrier.star && (rocket || carrier.ability === 'finisher')) flashStar(carrier);
     if (rocket && rng.chance(0.75)) say(`${carrier.name} unleashes the Rocket Shot!`);
     else if (carrier.star && carrier.ability === 'finisher') say(`${carrier.name}, ice-cold as ever!`);
     else say(power > 0.75 ? `${carrier.name} lets fly!` : `${carrier.name} shoots!`);
@@ -221,6 +239,7 @@ export function createMatch(rng, audio) {
       match.stats[tackler.team].tackles += 1;
       match.passChain[carrier.team] = 0;
       match.momentum[tackler.team] = Math.min(100, match.momentum[tackler.team] + 5);
+      if (tackler.star && tackler.ability === 'hunter') flashStar(tackler);
       say(`${tackler.name} wins it back for ${match.teams[tackler.team].def.name}!`);
       if (tackler.team === 0 && !match.demo) match.controlled = tackler;
       return;
@@ -742,6 +761,40 @@ export function createMatch(rng, audio) {
     }
   }
 
+  // ---------- substitutions ----------
+
+  // Fresh legs: a side whose outfielder is running on empty swaps him
+  // for a named substitute (three per team). The slot and the shape stay;
+  // the name, number and stamina change, and the crowd hears about it.
+  function maybeSubstitutions(dt) {
+    match.subTimer -= dt;
+    if (match.subTimer > 0 || match.phase !== 'play') return;
+    match.subTimer = 2;
+    // Second-half coaching: the hardest-working legs fade first, and a
+    // starter below half a tank after the break makes way for fresh
+    // ones before he becomes a liability.
+    if (match.minutes < 55) return;
+    for (const team of match.teams) {
+      if (team.subsUsed >= 3 || team.bench.length === 0) continue;
+      if (match.minutes < team.subCooldownUntil) continue;
+      const tired = team.players
+        .filter((p) => p.role !== 'GK' && !p.star && match.ball.owner !== p && p.stamina < 60)
+        .sort((a, b) => a.stamina - b.stamina)[0];
+      if (!tired) continue;
+      const sub = team.bench.shift();
+      const offName = tired.name;
+      tired.name = sub.name;
+      tired.number = sub.number;
+      tired.stamina = 100;
+      tired.tackleTimer = 0;
+      team.subsUsed += 1;
+      team.subCooldownUntil = match.minutes + 10;
+      match.stats[team.index].subs += 1;
+      say(`Substitution: ${sub.name} on for ${offName} — fresh legs for ${team.def.name}!`);
+      match.crowdLevel = Math.min(1, match.crowdLevel + 0.15);
+    }
+  }
+
   // ---------- ball collection ----------
 
   function collectBall(dt) {
@@ -825,6 +878,11 @@ export function createMatch(rng, audio) {
       match.banner.timer -= dt;
       if (match.banner.timer <= 0) match.banner = null;
     }
+    if (match.starFlash) {
+      match.starFlash.timer -= dt;
+      if (match.starFlash.timer <= 0) match.starFlash = null;
+    }
+    if (match.starFlashCooldown > 0) match.starFlashCooldown -= dt;
     if (match.commentaryTimer > 0) match.commentaryTimer -= dt;
     for (const player of match.allPlayers()) {
       if (player.tackleTimer > 0) player.tackleTimer -= dt;
@@ -901,7 +959,7 @@ export function createMatch(rng, audio) {
       setBanner('HALF TIME', `${match.teams[0].def.short} ${match.teams[0].goals}–${match.teams[1].goals} ${match.teams[1].def.short}`, 2.4);
       say('Half time — a breather, then the teams swap ends.');
       audio.whistle(2);
-      for (const player of match.allPlayers()) player.stamina = Math.min(100, player.stamina + 35);
+      for (const player of match.allPlayers()) player.stamina = Math.min(100, player.stamina + 25);
       return;
     }
     if (match.minutes >= 90) {
@@ -916,6 +974,10 @@ export function createMatch(rng, audio) {
 
     humanTeamStep(dt, input);
     aiTeamStep(dt, 1);
+    // Arne at full tilt with the ball is a signature moment too.
+    const carrierNow = match.ball.owner;
+    if (carrierNow && carrierNow.star && carrierNow.ability === 'spark' && carrierNow.sprinting) flashStar(carrierNow);
+    maybeSubstitutions(dt);
     const event = stepBall(match.ball, dt);
     collectBall(dt);
     separatePlayers(match.allPlayers());

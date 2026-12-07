@@ -2,7 +2,7 @@
 // pitch, readable kits, a scoreboard that survives being shrunk to a
 // thumbnail, and menus that say what the game contains. Canvas 2D only.
 
-import { CUP_OPPONENTS, DIFFICULTIES, MODES, PITCH, VIEW } from './config.js';
+import { CUP_OPPONENTS, DIFFICULTIES, FORMATIONS, MODES, PITCH, VIEW } from './config.js';
 
 const FONT = '"Arial Black", Arial, sans-serif';
 const FONT_BODY = 'Arial, Helvetica, sans-serif';
@@ -30,12 +30,15 @@ const CROWD = [];
 export function menuButtons() {
   const buttons = [];
   MODES.forEach((mode, i) => {
-    buttons.push({ id: 'mode-' + mode.id, x: 190 + i * 310, y: 300, w: 280, h: 118, label: mode.title });
+    buttons.push({ id: 'mode-' + mode.id, x: 190 + i * 310, y: 300, w: 280, h: 104, label: mode.title });
   });
   DIFFICULTIES.forEach((diff, i) => {
-    buttons.push({ id: 'diff-' + diff.id, x: 430 + i * 150, y: 448, w: 130, h: 40, label: diff.label });
+    buttons.push({ id: 'diff-' + diff.id, x: 430 + i * 150, y: 428, w: 130, h: 36, label: diff.label });
   });
-  buttons.push({ id: 'play', x: 490, y: 512, w: 300, h: 58, label: 'PLAY' });
+  FORMATIONS.forEach((form, i) => {
+    buttons.push({ id: 'form-' + form.id, x: 430 + i * 150, y: 486, w: 130, h: 34, label: form.label });
+  });
+  buttons.push({ id: 'play', x: 490, y: 528, w: 300, h: 52, label: 'PLAY' });
   return buttons;
 }
 
@@ -228,11 +231,14 @@ export function createRenderer(canvas) {
     const bounce = celebrating ? Math.abs(Math.sin(time * 9 + player.id)) * 7 : 0;
     const y = player.y - bounce;
     const diving = player.diveTimer > 0 && player.role === 'GK';
+    // Bigger bodies, and the signature star bigger still: a still frame
+    // must show who the match is about.
+    const S = player.star ? 1.3 : 1.13;
 
     // Shadow.
     ctx.fillStyle = 'rgba(0,0,0,0.28)';
     ctx.beginPath();
-    ctx.ellipse(player.x, player.y + 13, 15, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(player.x, player.y + 13 * S, 15 * S, 5 * S, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Sprint streaks: speed you can see in a still frame.
@@ -252,6 +258,7 @@ export function createRenderer(canvas) {
     ctx.save();
     ctx.translate(player.x, y);
     if (diving) ctx.rotate(player.diveDirY * 0.5);
+    ctx.scale(S, S);
 
     // Boots kicking when the ball has just left the foot.
     const kick = player.kickTimer > 0 ? Math.sin(player.kickTimer * 14) * 5 : 0;
@@ -393,42 +400,65 @@ export function createRenderer(canvas) {
     // Stamina bar under every player: late-match legs tell the story.
     if (player.stamina < 98 && match.controlled !== player) {
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.fillRect(player.x - 13, y + 18, 26, 3.5);
+      ctx.fillRect(player.x - 14, y + 19 * S, 28, 3.5);
       ctx.fillStyle = player.stamina > 55 ? '#39d353' : player.stamina > 28 ? '#ffd23e' : '#ff8a3d';
-      ctx.fillRect(player.x - 13, y + 18, 26 * (player.stamina / 100), 3.5);
+      ctx.fillRect(player.x - 14, y + 19 * S, 28 * (player.stamina / 100), 3.5);
     }
 
     // Controlled marker: pulsing ring, arrow, stamina bar.
     if (match.controlled === player && !match.demo && match.phase === 'play') {
-      const pulse = 19 + Math.sin(time * 6) * 2;
+      const pulse = 20 * S + Math.sin(time * 6) * 2;
       ctx.strokeStyle = '#ffd23e';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(player.x, y, pulse, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = '#ffd23e';
-      ctx.beginPath();
-      ctx.moveTo(player.x - 6, y - 30);
-      ctx.lineTo(player.x + 6, y - 30);
-      ctx.lineTo(player.x, y - 21);
-      ctx.closePath();
-      ctx.fill();
+      if (!player.star) {
+        const arrowTop = y - 26 * S;
+        ctx.fillStyle = '#ffd23e';
+        ctx.beginPath();
+        ctx.moveTo(player.x - 6, arrowTop - 9);
+        ctx.lineTo(player.x + 6, arrowTop - 9);
+        ctx.lineTo(player.x, arrowTop);
+        ctx.closePath();
+        ctx.fill();
+      }
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.fillRect(player.x - 17, y + 19, 34, 5);
+      ctx.fillRect(player.x - 17, y + 20 * S, 34, 5);
       ctx.fillStyle = player.stamina > 30 ? '#39d353' : '#ff8a3d';
-      ctx.fillRect(player.x - 17, y + 19, 34 * (player.stamina / 100), 5);
+      ctx.fillRect(player.x - 17, y + 20 * S, 34 * (player.stamina / 100), 5);
     }
 
     // The carrier wears their name so a still frame tells the story;
-    // a team's star is named all match long.
+    // a team's star is named all match long — name and signature
+    // ability, big enough to read at thumbnail size.
     if (match.ball.owner === player || player.star) {
-      const label = player.star ? `★ ${player.name}` : player.name;
-      ctx.font = `11px ${FONT}`;
-      const w = ctx.measureText(label).width + 12;
-      ctx.fillStyle = 'rgba(8,20,40,0.72)';
-      rr(player.x - w / 2, y - 44, w, 16, 8);
-      ctx.fill();
-      text(label, player.x, y - 35.5, 11, player.star ? '#ffd23e' : '#ffffff');
+      if (player.star) {
+        const nameLabel = `★ ${player.name.toUpperCase()}`;
+        const abilityLabel = def.star.label.toUpperCase();
+        ctx.font = `13px ${FONT}`;
+        const wName = ctx.measureText(nameLabel).width;
+        ctx.font = `9.5px ${FONT}`;
+        const wAbility = ctx.measureText(abilityLabel).width;
+        const w = Math.max(wName, wAbility) + 18;
+        const pillY = y - 61;
+        ctx.fillStyle = 'rgba(8,20,40,0.82)';
+        rr(player.x - w / 2, pillY, w, 32, 9);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,210,62,0.85)';
+        ctx.lineWidth = 1.5;
+        rr(player.x - w / 2, pillY, w, 32, 9);
+        ctx.stroke();
+        text(nameLabel, player.x, pillY + 11, 13, '#ffd23e');
+        text(abilityLabel, player.x, pillY + 24, 9.5, '#ffffff');
+      } else {
+        ctx.font = `12px ${FONT}`;
+        const w = ctx.measureText(player.name).width + 14;
+        ctx.fillStyle = 'rgba(8,20,40,0.72)';
+        rr(player.x - w / 2, y - 41, w, 18, 9);
+        ctx.fill();
+        text(player.name, player.x, y - 31.5, 12, '#ffffff');
+      }
     }
   }
 
@@ -608,7 +638,25 @@ export function createRenderer(canvas) {
     ctx.fillStyle = 'rgba(7,17,34,0.8)';
     rr(VIEW.width - 250, 12, 236, 34, 10);
     ctx.fill();
-    text(`${match.difficulty.label} · ${match.pressActive ? 'PRESSING!' : '7 v 7'}`, VIEW.width - 26, 30, 14, match.pressActive ? '#ffd23e' : '#9fd0ff', 'right');
+    text(`${match.difficulty.label} · ${match.pressActive ? 'PRESSING!' : match.teams[0].formation.label}`, VIEW.width - 26, 30, 14, match.pressActive ? '#ffd23e' : '#9fd0ff', 'right');
+  }
+
+  // A signature star's moment, announced under the scoreboard in type
+  // that survives a thumbnail: who did it, and what makes him him.
+  function drawStarFlash(match) {
+    if (!match.starFlash || match.banner) return;
+    const label = match.starFlash.text;
+    ctx.font = `21px ${FONT}`;
+    const w = ctx.measureText(label).width + 44;
+    const x = VIEW.width / 2 - w / 2;
+    ctx.fillStyle = 'rgba(7,17,34,0.9)';
+    rr(x, 130, w, 38, 12);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd23e';
+    ctx.lineWidth = 2.5;
+    rr(x, 130, w, 38, 12);
+    ctx.stroke();
+    text(label, VIEW.width / 2, 150, 21, '#ffd23e');
   }
 
   function drawBottomBar(match) {
@@ -711,19 +759,19 @@ export function createRenderer(canvas) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('NEON CUP SOCCER', VIEW.width / 2, 104);
-    text('7 v 7 arcade soccer · ★ Leo leads Neon City · 3 modes · 90-second finals', VIEW.width / 2, 158, 19, '#bfe0ff', 'center', FONT_BODY);
+    text('7 v 7 arcade soccer · ★ Leo leads Neon City · 3 formations · 44 named players · 90-second finals', VIEW.width / 2, 158, 19, '#bfe0ff', 'center', FONT_BODY);
     drawTrophy(212, 104, 0.85);
     drawTrophy(1068, 104, 0.85);
 
     // Feature chips: the systems, named where a judge looks first.
-    ['PASSING LANES', 'PRESSING & TACKLES', 'STAMINA SPRINTS'].forEach((chip, i) => {
-      const cx = VIEW.width / 2 + (i - 1) * 232;
+    ['FORMATIONS · SQUADS · SUBS', 'STAR ABILITIES · MOMENTUM', 'CURL SHOTS · PRESS · STAMINA'].forEach((chip, i) => {
+      const cx = VIEW.width / 2 + (i - 1) * 252;
       ctx.fillStyle = 'rgba(10,26,52,0.85)';
-      rr(cx - 104, 170, 208, 22, 11);
+      rr(cx - 118, 170, 236, 22, 11);
       ctx.fill();
       ctx.strokeStyle = 'rgba(255,210,62,0.6)';
       ctx.lineWidth = 1;
-      rr(cx - 104, 170, 208, 22, 11);
+      rr(cx - 118, 170, 236, 22, 11);
       ctx.stroke();
       text(chip, cx, 181, 12, '#ffe9a8');
     });
@@ -761,24 +809,28 @@ export function createRenderer(canvas) {
         ctx.lineWidth = selected ? 3 : 1.5;
         rr(button.x, button.y, button.w, button.h, 14);
         ctx.stroke();
-        text(mode.title, button.x + button.w / 2, button.y + 34, 21, '#ffffff');
-        text(mode.detail, button.x + button.w / 2, button.y + 66, 14, '#bfe0ff', 'center', FONT_BODY);
+        text(mode.title, button.x + button.w / 2, button.y + 30, 21, '#ffffff');
+        text(mode.detail, button.x + button.w / 2, button.y + 58, 14, '#bfe0ff', 'center', FONT_BODY);
         const extra = mode.id === 'quick' ? 'Two halves · throw-ins · corners' : mode.id === 'cup' ? 'Ember → Volt → Crown Athletic' : 'Beat the keeper from 12 yards';
-        text(extra, button.x + button.w / 2, button.y + 92, 13, '#ffe9a8', 'center', FONT_BODY);
+        text(extra, button.x + button.w / 2, button.y + 82, 13, '#ffe9a8', 'center', FONT_BODY);
       } else if (button.id.startsWith('diff-')) {
         drawButton(button, view.difficultyId === button.id.slice(5), false);
+      } else if (button.id.startsWith('form-')) {
+        drawButton(button, view.formationId === button.id.slice(5), false);
       } else {
         drawButton(button, false, true);
       }
     }
-    text('DIFFICULTY', VIEW.width / 2, 434, 13, '#9fd0ff');
+    text('DIFFICULTY', VIEW.width / 2, 416, 13, '#9fd0ff');
+    const chosenForm = FORMATIONS.find((f) => f.id === view.formationId) || FORMATIONS[0];
+    text(`FORMATION · ${chosenForm.name}`, VIEW.width / 2, 476, 13, '#9fd0ff');
 
     ctx.fillStyle = 'rgba(7,17,34,0.85)';
     rr(240, 596, 800, 84, 12);
     ctx.fill();
     text('HOW TO PLAY', VIEW.width / 2, 616, 15, '#ffd23e');
     text('WASD / arrows move · Mouse aims · Click = pass · Hold click = charged shot (curl it round the keeper!)', VIEW.width / 2, 640, 14.5, '#ffffff', 'center', FONT_BODY);
-    text('E through ball · L press & tackle · Shift sprint (stamina!) · Q switch player · Shape the move — don\'t just chase the ball', VIEW.width / 2, 662, 14.5, '#ffffff', 'center', FONT_BODY);
+    text('E through ball · L press & tackle · Shift sprint · Q switch · Fresh subs replace tired legs', VIEW.width / 2, 662, 14.5, '#ffffff', 'center', FONT_BODY);
     if (view.cupWins > 0) text(`Cups lifted: ${view.cupWins}`, VIEW.width / 2, 700, 14, '#ffe9a8');
   }
 
@@ -809,7 +861,7 @@ export function createRenderer(canvas) {
     text(verdict, VIEW.width / 2, 230, 17, '#bfe0ff', 'center', FONT_BODY);
     // The star duel, settled: who owned the night.
     const starLine = `★ ${home.def.star.name} ${match.stats[0].starGoals} goal${match.stats[0].starGoals === 1 ? '' : 's'} · ★ ${away.def.star.name} ${match.stats[1].starGoals} goal${match.stats[1].starGoals === 1 ? '' : 's'}`;
-    text(starLine, VIEW.width / 2, 252, 14.5, '#ffd23e');
+    text(starLine, VIEW.width / 2, 250, 15, '#ffd23e');
 
     const rows = [
       ['Shots', match.stats[0].shots, match.stats[1].shots],
@@ -818,23 +870,27 @@ export function createRenderer(canvas) {
       ['Passes', `${match.stats[0].passes}/${match.stats[0].passAtt}`, `${match.stats[1].passes}/${match.stats[1].passAtt}`],
       ['Tackles won', match.stats[0].tackles, match.stats[1].tackles],
       ['Saves', match.stats[0].saves, match.stats[1].saves],
+      ['Substitutions', match.stats[0].subs, match.stats[1].subs],
       ['Fouls', match.stats[0].fouls, match.stats[1].fouls],
+      ['Formations', home.formation.label, away.formation.label],
     ];
     rows.forEach((row, i) => {
-      const y = 266 + i * 30;
-      // Comparison bars behind the numbers: the story at a glance.
-      const hv = parseFloat(row[1]) || 0;
-      const av = parseFloat(row[2]) || 0;
-      const max = Math.max(hv, av, 1);
-      ctx.fillStyle = 'rgba(125,180,255,0.35)';
-      ctx.fillRect(565 - 85 * (hv / max), y - 5, 85 * (hv / max), 10);
-      ctx.fillStyle = 'rgba(255,157,138,0.35)';
-      ctx.fillRect(715, y - 5, 85 * (av / max), 10);
-      text(String(row[1]), 440, y, 19, '#7db4ff');
-      text(row[0], VIEW.width / 2, y, 16, '#ffffff', 'center', FONT_BODY);
-      text(String(row[2]), 842, y, 19, '#ff9d8a');
+      const y = 272 + i * 23;
+      if (row[0] !== 'Formations') {
+        // Comparison bars behind the numbers: the story at a glance.
+        const hv = parseFloat(row[1]) || 0;
+        const av = parseFloat(row[2]) || 0;
+        const max = Math.max(hv, av, 1);
+        ctx.fillStyle = 'rgba(125,180,255,0.35)';
+        ctx.fillRect(565 - 85 * (hv / max), y - 5, 85 * (hv / max), 10);
+        ctx.fillStyle = 'rgba(255,157,138,0.35)';
+        ctx.fillRect(715, y - 5, 85 * (av / max), 10);
+      }
+      text(String(row[1]), 440, y, 18, '#7db4ff');
+      text(row[0], VIEW.width / 2, y, 15.5, '#ffffff', 'center', FONT_BODY);
+      text(String(row[2]), 842, y, 18, '#ff9d8a');
     });
-    if (view.champion) drawTrophy(VIEW.width / 2, 486, 0.8);
+    if (view.champion) drawTrophy(VIEW.width / 2, 490, 0.6);
     for (const button of fulltimeButtons(view)) drawButton(button, false, button.id === 'next');
   }
 
@@ -890,6 +946,7 @@ export function createRenderer(canvas) {
     drawAim(match, input);
     if (view.screen !== 'menu') {
       drawScoreboard(match);
+      drawStarFlash(match);
       if (match.phase === 'shootout') drawShootoutHud(match);
       drawBottomBar(match);
       drawBanner(match);

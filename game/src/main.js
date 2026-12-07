@@ -32,9 +32,10 @@ function loadSave() {
       cupWins: Number.isInteger(raw.cupWins) ? raw.cupWins : 0,
       modeId: typeof raw.modeId === 'string' ? raw.modeId : 'quick',
       difficultyId: typeof raw.difficultyId === 'string' ? raw.difficultyId : 'pro',
+      formationId: typeof raw.formationId === 'string' ? raw.formationId : 'balanced',
     };
   } catch {
-    return { cupWins: 0, modeId: 'quick', difficultyId: 'pro' };
+    return { cupWins: 0, modeId: 'quick', difficultyId: 'pro', formationId: 'balanced' };
   }
 }
 
@@ -51,6 +52,7 @@ const view = {
   screen: 'menu',
   modeId: save.modeId,
   difficultyId: save.difficultyId,
+  formationId: save.formationId,
   cupWins: save.cupWins,
   cupStage: 0,
   nextLabel: null,
@@ -69,7 +71,7 @@ function hitTest(buttons, click) {
 function startSelected() {
   view.cupStage = 0;
   view.champion = false;
-  match.startMatch(view.modeId, view.difficultyId, 0, false);
+  match.startMatch(view.modeId, view.difficultyId, 0, false, view.formationId);
   view.screen = 'match';
   audio.unlock();
   audio.whistle(1);
@@ -77,7 +79,7 @@ function startSelected() {
 }
 
 function toMenu() {
-  match.startMatch('cup', view.difficultyId, 0, true);
+  match.startMatch('cup', view.difficultyId, 0, true, view.formationId);
   view.screen = 'menu';
   view.champion = false;
   view.nextLabel = null;
@@ -110,6 +112,7 @@ function runShot(name) {
   view.screen = scene.screen;
   view.modeId = match.mode.id;
   view.difficultyId = match.difficulty.id;
+  view.formationId = match.formationId;
   if (scene.screen === 'fulltime') {
     view.champion = !!scene.champion;
     view.nextLabel = scene.champion ? 'NEW CUP RUN' : match.mode.id === 'cup' ? 'NEXT MATCH →' : null;
@@ -155,6 +158,11 @@ function runGame() {
           view.difficultyId = button.id.slice(5);
           save.difficultyId = view.difficultyId;
           storeSave(save);
+        } else if (button.id.startsWith('form-')) {
+          view.formationId = button.id.slice(5);
+          save.formationId = view.formationId;
+          storeSave(save);
+          toMenu();
         } else if (button.id === 'play') {
           startSelected();
         }

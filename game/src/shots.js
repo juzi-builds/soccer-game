@@ -54,14 +54,14 @@ function isCoverMoment(match) {
 
 export function stageShot(name, match) {
   if (name === 'menu') {
-    match.startMatch('cup', 'pro', 0, true);
+    match.startMatch('cup', 'pro', 0, true, 'attack');
     playUntil(match, (m) => m.minutes > 12, 40);
     return { screen: 'menu' };
   }
   if (name === 'goal') {
     // A late goal, not a routine one: the clock says the match is on
     // the line and the crowd is on its feet.
-    match.startMatch('quick', 'pro', 0, true);
+    match.startMatch('quick', 'pro', 0, true, 'attack');
     let goalAt = null;
     playUntil(match, (m) => {
       if (m.phase === 'goal' && m.lastScorer && m.lastScorer.team === 0 && m.minutes >= 72 && goalAt === null) goalAt = m.elapsed;
@@ -71,7 +71,7 @@ export function stageShot(name, match) {
   }
   if (name === 'fulltime') {
     // The payoff frame: the cup final won, trophy out, star duel settled.
-    match.startMatch('cup', 'pro', 2, false);
+    match.startMatch('cup', 'pro', 2, false, 'attack');
     match.demo = true; // both sides AI-driven, but the match must end
     match.attract = false;
     playUntil(match, (m) => m.phase === 'fulltime', 400);
@@ -79,8 +79,9 @@ export function stageShot(name, match) {
     const champion = match.result && match.result.winner === 0;
     return { screen: 'fulltime', champion };
   }
-  // cover (default)
-  match.startMatch('quick', 'pro', 0, true);
+  // cover (default) — the 2-2-2 puts two strikers on the last line, so
+  // Leo's Rocket Shot frame has bodies converging on the box.
+  match.startMatch('quick', 'pro', 0, true, 'attack');
   const found = playUntil(match, isCoverMoment, 260);
   if (!found) {
     // Fall back to any Leo shot in flight late on.
