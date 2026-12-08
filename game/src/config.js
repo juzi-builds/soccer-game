@@ -226,7 +226,7 @@ export const MODES = [
 
 export const DIFFICULTIES = [
   { id: 'rookie', label: 'ROOKIE', speed: 0.86, react: 0.34, shotAim: 46, press: 0.55, gkReach: 0.82 },
-  { id: 'pro', label: 'PRO', speed: 1.0, react: 0.22, shotAim: 26, press: 0.85, gkReach: 1.0 },
+  { id: 'pro', label: 'PRO', speed: 1.0, react: 0.22, shotAim: 26, press: 0.95, gkReach: 1.16 },
   { id: 'legend', label: 'LEGEND', speed: 1.12, react: 0.13, shotAim: 13, press: 1.15, gkReach: 1.16 },
 ];
 

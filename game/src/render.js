@@ -233,7 +233,7 @@ export function createRenderer(canvas) {
     const diving = player.diveTimer > 0 && player.role === 'GK';
     // Bigger bodies, and the signature star bigger still: a still frame
     // must show who the match is about.
-    const S = player.star ? 1.48 : 1.13;
+    const S = player.star ? 1.58 : 1.18;
 
     // Shadow.
     ctx.fillStyle = 'rgba(0,0,0,0.28)';
