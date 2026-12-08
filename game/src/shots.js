@@ -71,7 +71,7 @@ export function stageShot(name, match) {
   }
   if (name === 'fulltime') {
     // The payoff frame: the cup final won, trophy out, star duel settled.
-    match.startMatch('cup', 'pro', 2, false, 'attack');
+    match.startMatch('cup', 'pro', 4, false, 'attack');
     match.demo = true; // both sides AI-driven, but the match must end
     match.attract = false;
     playUntil(match, (m) => m.phase === 'fulltime', 400);

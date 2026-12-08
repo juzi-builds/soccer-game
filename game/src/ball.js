@@ -63,12 +63,17 @@ export function kickBall(ball, from, targetX, targetY, speed, lift, curl) {
 // with the speed growing with distance so long switches still zip.
 export function passBall(ball, from, receiver, through) {
   const dist = Math.hypot(receiver.x - ball.x, receiver.y - ball.y);
-  const speed = through
+  // Mara the Compass: her Perfect Pass travels faster and leads the
+  // receiver almost perfectly, so Harbor Tide keep the ball moving.
+  const compass = from && from.star && from.ability === 'compass';
+  const baseSpeed = through
     ? BALL.throughSpeed
     : Math.min(BALL.passSpeedMax, Math.max(BALL.passSpeedMin, dist * 2.0));
+  const speed = compass ? Math.min(780, baseSpeed * 1.22) : baseSpeed;
   const travel = dist / speed;
-  let tx = receiver.x + receiver.vx * travel * 0.85;
-  let ty = receiver.y + receiver.vy * travel * 0.85;
+  const lead = compass ? 0.97 : 0.85;
+  let tx = receiver.x + receiver.vx * travel * lead;
+  let ty = receiver.y + receiver.vy * travel * lead;
   if (through) {
     const dir = from.team === 0 ? 1 : -1;
     tx += dir * 86;

@@ -55,6 +55,8 @@ export function choosePass(match, carrier, aim) {
       score -= distance(mate, aim) * 0.35;
     }
     if (mate.role === 'ST') score += 26;
+    // Harbor Tide funnel play through Mara: she is always the out-ball.
+    if (mate.star && mate.ability === 'compass') score += 20;
     if (score > bestScore) {
       bestScore = score;
       best = mate;
@@ -72,8 +74,11 @@ export function shotAim(match, carrier, rng) {
   const angle = Math.abs(carrier.y - PITCH.centerY);
   if (dist > 330 || angle > PITCH.goalHalf + 130) return null;
   const side = carrier.y < PITCH.centerY ? 1 : -1;
-  // Dante picks the corner like he is placing the ball there by hand.
-  const spread = carrier.star && carrier.ability === 'finisher' ? rng.range(0.55, 0.8) : rng.range(0.28, 0.66);
+  // Dante picks the corner like he is placing the ball there by hand;
+  // Kaito the Sniper places his just as coldly, from much further out.
+  const spread = carrier.star && carrier.ability === 'finisher' ? rng.range(0.55, 0.8)
+    : carrier.star && carrier.ability === 'sniper' ? rng.range(0.6, 0.78)
+      : rng.range(0.28, 0.66);
   const aimY = PITCH.centerY + side * PITCH.goalHalf * spread;
   return { x: goal.x + dir * 14, y: aimY, dist };
 }
@@ -91,9 +96,12 @@ export function carrierIntent(match, carrier, rng) {
 
   const shot = shotAim(match, carrier, rng);
   const settledShot = !(carrier.controlTimer > 0.1) || shot?.dist < 170;
-  // Leo backs his Rocket Shot from distances others would not try.
-  const rocketRange = carrier.star && carrier.ability === 'rocket' ? 248 : 215;
-  const pressRange = carrier.star && carrier.ability === 'rocket' ? 278 : 250;
+  // Leo backs his Rocket Shot from distances others would not try;
+  // Kaito the Sniper shoots from distances Leo would not try.
+  const rocketRange = carrier.star && carrier.ability === 'sniper' ? 308
+    : carrier.star && carrier.ability === 'rocket' ? 248 : 215;
+  const pressRange = carrier.star && carrier.ability === 'sniper' ? 335
+    : carrier.star && carrier.ability === 'rocket' ? 278 : 250;
   if (shot && settledShot && (shot.dist < rocketRange || (pressure < 62 && shot.dist < pressRange))) {
     return { action: { kind: 'shoot', aim: shot }, moveTo: goal, sprint: false };
   }
@@ -104,7 +112,9 @@ export function carrierIntent(match, carrier, rng) {
   // First touch: a receiver gets a beat to look up before the ball moves
   // on, unless the press is already on top of them.
   const settled = !(carrier.controlTimer > 0.15) || pressure < 58;
-  if (pass && settled && ((underPress && lane > 34) || lane > 78 || (pressure < 48 && lane > 22))) {
+  // Mara sees passes through lanes other players would not attempt.
+  const laneBar = carrier.star && carrier.ability === 'compass' ? 52 : 78;
+  if (pass && settled && ((underPress && lane > 34) || lane > laneBar || (pressure < 48 && lane > 22))) {
     const through = pass.role === 'ST' && lane > 60 && rng.chance(0.4);
     return { action: { kind: through ? 'through' : 'pass', receiver: pass }, moveTo: goal, sprint: false };
   }

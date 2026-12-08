@@ -4,10 +4,10 @@
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/juzi-builds/soccer-game/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/juzi-builds/soccer-game/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 
-**Neon Cup Soccer — 7v7 arcade soccer with formations, 11-man squads,
-signature stars and 90-second finals.** A complete soccer match in the
+**Neon Cup Soccer — 7v7 arcade soccer with 6 teams, 66 players,
+4 formations, 6 signature stars, 16 systems and 90-second finals.** A complete soccer match in the
 browser: a marked pitch with two goals and nets, two teams of seven
-picked from 44 named players in numbered kits, a ball that rolls, rises
+picked from 66 named players in numbered kits, a ball that rolls, rises
 and rattles the post, a scoreboard with a running clock, two halves
 with swapped ends, throw-ins, corners, goal kicks, free kicks, half
 time, substitutions, full time — and a trophy at the end of the cup
@@ -22,25 +22,36 @@ let a charged shot rise over the keeper.
   **Leo "The Captain"** (Neon City, gold headband) bends his Rocket
   Shot round keepers on a golden trail; **Radu "The Hunter"** (Ember
   United, mohawk) never jogs at the ball and wins duels other men
-  lose; **Arne "The Spark"** (Volt Rovers, lightning bolt) turns every
-  lane into a footrace; **Dante "The King"** (Crown Athletic, little
-  crown) finishes ice-cold and wrong-foots keepers. The menu names
-  the star you must stop at each cup stage, full time settles the
-  star duel in goals, and a star's signature moment is announced
-  under the scoreboard as it happens — Rocket Shot, Relentless
-  Press, Lightning Sprint, Ice-Cold Finisher
-- **Three formations** — pick your shape on the menu: 2-3-1 Balanced
+  lose; **Mara "The Compass"** (Harbor Tide, compass rose) threads
+  Perfect Passes faster and truer than anyone; **Arne "The Spark"**
+  (Volt Rovers, lightning bolt) turns every lane into a footrace;
+  **Kaito "The Sniper"** (Summit Peak, target reticle) shoots coldly
+  from distances others would not try; **Dante "The King"** (Crown
+  Athletic, little crown) finishes ice-cold and wrong-foots keepers.
+  Six star cards line the menu with each star's ability and numbers,
+  the bracket names the star you must stop at each cup stage, full
+  time settles the star duel in goals, and a star's signature moment
+  is announced under the scoreboard as it happens — Rocket Shot,
+  Relentless Press, Perfect Pass, Lightning Sprint, Long-Range
+  Sniper, Ice-Cold Finisher
+- **Four formations** — pick your shape on the menu: 2-3-1 Balanced
   keeps the midfield three, 2-2-2 Attack fields a second striker on
-  the last line, 3-2-1 Fortress drops a third defender in. Each cup
-  opponent brings its own shape, so the road to the trophy is three
-  different tactical problems
+  the last line, 3-2-1 Fortress drops a third defender in, 1-4-1
+  Diamond overloads midfield with four. Each cup opponent brings its
+  own shape, so the road to the trophy is five different tactical
+  problems
+- **A six-team cup bracket** — the menu draws the whole road: Neon
+  City through Ember United, Harbor Tide, Volt Rovers and Summit
+  Peak to Crown Athletic in the final, five knockout ties with
+  penalties for drawn games
 - **11-man squads and substitutions** — every team names a full squad
   of eleven; when a starter's legs fade in the second half the bench
   sends on fresh ones (three changes a side), announced in commentary
   and counted at full time
 - **Three modes** — Quick Match (90-second match vs Ember United), the
-  Neon Cup (3 knockout matches: Ember United → Volt Rovers → Crown
-  Athletic, drawn ties settled by penalties), and a 5-round Penalty
+  Neon Cup (5 knockout ties: Ember United → Harbor Tide → Volt Rovers
+  → Summit Peak → Crown Athletic, drawn ties settled by penalties),
+  and a 5-round Penalty
   Shootout where you shoot and keep goal in turn
 - **Passing that shapes a move** — mouse-aimed passes lead their
   receiver, through balls split the last line, teammates step into

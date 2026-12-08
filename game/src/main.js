@@ -4,7 +4,7 @@
 // trophy count. ?shot=cover|menu|goal|fulltime stages a screenshot scene
 // from the real simulation and sets window.__shotReady when painted.
 
-import { SAVE_KEY, STEP } from './config.js';
+import { CUP_STAGES, SAVE_KEY, STEP } from './config.js';
 import { createRandom } from './random.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
@@ -92,8 +92,8 @@ function onMatchEnd() {
   view.champion = false;
   view.nextLabel = null;
   if (match.mode.id === 'cup' && result && result.winner === 0) {
-    if (view.cupStage < 2) {
-      view.nextLabel = view.cupStage === 0 ? 'SEMI-FINAL →' : 'THE FINAL →';
+    if (view.cupStage < CUP_STAGES.length - 1) {
+      view.nextLabel = `${CUP_STAGES[view.cupStage + 1]} →`;
     } else {
       view.champion = true;
       save.cupWins += 1;

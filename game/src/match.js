@@ -175,7 +175,10 @@ export function createMatch(rng, audio) {
     match.stats[carrier.team].passAtt += 1;
     match.pendingReceiver = receiver;
     audio.pass();
-    if (through) say(`${carrier.name} threads it through for ${receiver.name}!`);
+    if (carrier.star && carrier.ability === 'compass') {
+      flashStar(carrier);
+      say(`Perfect Pass — ${carrier.name} finds ${receiver.name} in stride!`);
+    } else if (through) say(`${carrier.name} threads it through for ${receiver.name}!`);
     else if (rng.chance(0.3)) say(`${carrier.name} slides it to ${receiver.name}.`);
   }
 
@@ -207,8 +210,9 @@ export function createMatch(rng, audio) {
     }
     audio.kick(power);
     match.crowdLevel = Math.min(1, match.crowdLevel + 0.35);
-    if (carrier.star && (rocket || carrier.ability === 'finisher')) flashStar(carrier);
+    if (carrier.star && (rocket || carrier.ability === 'finisher' || carrier.ability === 'sniper')) flashStar(carrier);
     if (rocket && rng.chance(0.75)) say(`${carrier.name} unleashes the Rocket Shot!`);
+    else if (carrier.star && carrier.ability === 'sniper') say(`${carrier.name} — the Sniper lets fly from distance!`);
     else if (carrier.star && carrier.ability === 'finisher') say(`${carrier.name}, ice-cold as ever!`);
     else say(power > 0.75 ? `${carrier.name} lets fly!` : `${carrier.name} shoots!`);
   }
@@ -658,8 +662,9 @@ export function createMatch(rng, audio) {
       if (heading && distGoal < 175) {
         const t = distGoal / Math.max(Math.abs(ball.vx), 1);
         const crossY = ball.y + ball.vy * t;
-        // Dante's finishing wrong-foots keepers: their reach shrinks.
-        const reach = (keeper.team === 1 ? match.difficulty.gkReach : 1.02) * 42 * (ball.starShot === 'finisher' ? 0.78 : 1);
+        // Dante's finishing wrong-foots keepers: their reach shrinks;
+        // Kaito's placed long shots stretch them almost as far.
+        const reach = (keeper.team === 1 ? match.difficulty.gkReach : 1.02) * 42 * (ball.starShot === 'finisher' ? 0.78 : ball.starShot === 'sniper' ? 0.88 : 1);
         keeper.diveTimer = 0.35;
         keeper.diveDirY = crossY < keeper.y ? -1 : 1;
         movePlayer(keeper, goal.x - match.attackDir(keeper.team) * -14, crossY, dt, false);
@@ -718,7 +723,8 @@ export function createMatch(rng, audio) {
           if (intent.action) {
             if (intent.action.kind === 'shoot') {
               const aim = intent.action.aim;
-              const err = rng.spread(match.difficulty.shotAim);
+              // Kaito the Sniper barely misses his spot, even from range.
+              const err = rng.spread(match.difficulty.shotAim * (player.star && player.ability === 'sniper' ? 0.35 : 1));
               doShoot(player, aim.x, aim.y + err, clamp(0.35 + aim.dist / 520, 0.35, 0.9));
             } else {
               doPass(player, intent.action.receiver, intent.action.kind === 'through');

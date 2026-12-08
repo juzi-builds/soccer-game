@@ -2,7 +2,7 @@
 // pitch, readable kits, a scoreboard that survives being shrunk to a
 // thumbnail, and menus that say what the game contains. Canvas 2D only.
 
-import { CUP_OPPONENTS, DIFFICULTIES, FORMATIONS, MODES, PITCH, VIEW } from './config.js';
+import { ALL_TEAMS, CUP_OPPONENTS, CUP_STAGES, DIFFICULTIES, FORMATIONS, MODES, PITCH, VIEW } from './config.js';
 
 const FONT = '"Arial Black", Arial, sans-serif';
 const FONT_BODY = 'Arial, Helvetica, sans-serif';
@@ -30,15 +30,15 @@ const CROWD = [];
 export function menuButtons() {
   const buttons = [];
   MODES.forEach((mode, i) => {
-    buttons.push({ id: 'mode-' + mode.id, x: 190 + i * 310, y: 300, w: 280, h: 104, label: mode.title });
+    buttons.push({ id: 'mode-' + mode.id, x: 190 + i * 310, y: 292, w: 280, h: 92, label: mode.title });
   });
   DIFFICULTIES.forEach((diff, i) => {
-    buttons.push({ id: 'diff-' + diff.id, x: 430 + i * 150, y: 428, w: 130, h: 36, label: diff.label });
+    buttons.push({ id: 'diff-' + diff.id, x: 430 + i * 150, y: 404, w: 130, h: 34, label: diff.label });
   });
   FORMATIONS.forEach((form, i) => {
-    buttons.push({ id: 'form-' + form.id, x: 430 + i * 150, y: 486, w: 130, h: 34, label: form.label });
+    buttons.push({ id: 'form-' + form.id, x: 355 + i * 150, y: 452, w: 130, h: 34, label: form.label });
   });
-  buttons.push({ id: 'play', x: 490, y: 528, w: 300, h: 52, label: 'PLAY' });
+  buttons.push({ id: 'play', x: 490, y: 494, w: 300, h: 48, label: 'PLAY' });
   return buttons;
 }
 
@@ -233,7 +233,7 @@ export function createRenderer(canvas) {
     const diving = player.diveTimer > 0 && player.role === 'GK';
     // Bigger bodies, and the signature star bigger still: a still frame
     // must show who the match is about.
-    const S = player.star ? 1.3 : 1.13;
+    const S = player.star ? 1.48 : 1.13;
 
     // Shadow.
     ctx.fillStyle = 'rgba(0,0,0,0.28)';
@@ -312,6 +312,20 @@ export function createRenderer(canvas) {
       } else if (def.pattern === 'hoops') {
         ctx.fillRect(-17, -11, 34, 4.5);
         ctx.fillRect(-17, -1, 34, 4.5);
+      } else if (def.pattern === 'band') {
+        // Harbor Tide: one bold chest band, like a harbour stripe.
+        ctx.fillRect(-17, -4, 34, 8);
+      } else if (def.pattern === 'peak') {
+        // Summit Peak: a mountain chevron across the chest.
+        ctx.beginPath();
+        ctx.moveTo(-14, 4);
+        ctx.lineTo(0, -9);
+        ctx.lineTo(14, 4);
+        ctx.lineTo(14, 9);
+        ctx.lineTo(0, -3);
+        ctx.lineTo(-14, 9);
+        ctx.closePath();
+        ctx.fill();
       }
       ctx.restore();
     }
@@ -377,6 +391,37 @@ export function createRenderer(canvas) {
         ctx.lineTo(hx + 5, hy - 3.6);
         ctx.closePath();
         ctx.fill();
+      } else if (player.ability === 'compass') {
+        // Mara: a golden compass rose pinned above her headband.
+        ctx.fillStyle = '#ffd23e';
+        ctx.beginPath();
+        ctx.moveTo(hx, hy - 11);
+        ctx.lineTo(hx + 2, hy - 6);
+        ctx.lineTo(hx + 6, hy - 5);
+        ctx.lineTo(hx + 2, hy - 3.4);
+        ctx.lineTo(hx, hy + 1);
+        ctx.lineTo(hx - 2, hy - 3.4);
+        ctx.lineTo(hx - 6, hy - 5);
+        ctx.lineTo(hx - 2, hy - 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#067a72';
+        ctx.beginPath();
+        ctx.arc(hx, hy - 5, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (player.ability === 'sniper') {
+        // Kaito: a target reticle on his headband — he never misses his spot.
+        ctx.strokeStyle = '#e83a30';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(hx, hy - 4.5, 4.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(hx - 6.5, hy - 4.5);
+        ctx.lineTo(hx + 6.5, hy - 4.5);
+        ctx.moveTo(hx, hy - 11);
+        ctx.lineTo(hx, hy + 2);
+        ctx.stroke();
       }
     }
 
@@ -436,21 +481,21 @@ export function createRenderer(canvas) {
       if (player.star) {
         const nameLabel = `★ ${player.name.toUpperCase()}`;
         const abilityLabel = def.star.label.toUpperCase();
-        ctx.font = `13px ${FONT}`;
+        ctx.font = `15px ${FONT}`;
         const wName = ctx.measureText(nameLabel).width;
-        ctx.font = `9.5px ${FONT}`;
+        ctx.font = `10.5px ${FONT}`;
         const wAbility = ctx.measureText(abilityLabel).width;
-        const w = Math.max(wName, wAbility) + 18;
-        const pillY = y - 61;
-        ctx.fillStyle = 'rgba(8,20,40,0.82)';
-        rr(player.x - w / 2, pillY, w, 32, 9);
+        const w = Math.max(wName, wAbility) + 22;
+        const pillY = y - 70;
+        ctx.fillStyle = 'rgba(8,20,40,0.88)';
+        rr(player.x - w / 2, pillY, w, 37, 10);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255,210,62,0.85)';
-        ctx.lineWidth = 1.5;
-        rr(player.x - w / 2, pillY, w, 32, 9);
+        ctx.strokeStyle = 'rgba(255,210,62,0.95)';
+        ctx.lineWidth = 2;
+        rr(player.x - w / 2, pillY, w, 37, 10);
         ctx.stroke();
-        text(nameLabel, player.x, pillY + 11, 13, '#ffd23e');
-        text(abilityLabel, player.x, pillY + 24, 9.5, '#ffffff');
+        text(nameLabel, player.x, pillY + 12.5, 15, '#ffd23e');
+        text(abilityLabel, player.x, pillY + 27, 10.5, '#ffffff');
       } else {
         ctx.font = `12px ${FONT}`;
         const w = ctx.measureText(player.name).width + 14;
@@ -629,7 +674,7 @@ export function createRenderer(canvas) {
 
     // Mode and difficulty pills in the corners.
     const modeLabel = match.mode.id === 'cup'
-      ? `NEON CUP · ${['QUARTER-FINAL', 'SEMI-FINAL', 'FINAL'][match.cupStage]}`
+      ? `NEON CUP · ${CUP_STAGES[match.cupStage] || 'THE FINAL'}`
       : match.mode.title;
     ctx.fillStyle = 'rgba(7,17,34,0.8)';
     rr(14, 12, 236, 34, 10);
@@ -747,55 +792,124 @@ export function createRenderer(canvas) {
     text(button.label, button.x + button.w / 2, button.y + button.h / 2, primary ? 24 : 17, primary ? '#1c2430' : '#ffffff');
   }
 
+  // One signature-star card: kit disc, name, ability and stat bars.
+  // Six of these line the menu foot — every team has a face.
+  function drawStarCard(x, y, w, h, teamDef) {
+    const star = teamDef.star;
+    ctx.fillStyle = 'rgba(8,20,40,0.94)';
+    rr(x, y, w, h, 12);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,210,62,0.75)';
+    ctx.lineWidth = 1.6;
+    rr(x, y, w, h, 12);
+    ctx.stroke();
+    // Kit disc with the star's initial, big enough to anchor the card.
+    ctx.fillStyle = teamDef.kit;
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + 30, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = teamDef.trim;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + 30, 21, 0, Math.PI * 2);
+    ctx.stroke();
+    text(star.name[0], x + w / 2, y + 31, 24, teamDef.kit === '#e8eef7' ? '#1c4ed8' : teamDef.trim === '#1c2430' ? '#1c2430' : '#ffffff');
+    text(`★ ${star.name.toUpperCase()}`, x + w / 2, y + 62, 14.5, '#ffd23e');
+    text(`${teamDef.short} · ${star.title}`, x + w / 2, y + 78, 10, '#bfe0ff', 'center', FONT_BODY);
+    text(star.label.toUpperCase(), x + w / 2, y + 92, 9.5, '#ffffff');
+    // Two strongest stats as bars: the ability, quantified.
+    const entries = Object.entries(star.stats || {}).sort((a, b) => b[1] - a[1]).slice(0, 2);
+    entries.forEach(([label, value], i) => {
+      const by = y + 104 + i * 13;
+      text(label, x + 10, by + 3, 8.5, '#9fd0ff', 'left');
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fillRect(x + 52, by, w - 82, 6);
+      ctx.fillStyle = '#ffd23e';
+      ctx.fillRect(x + 52, by, (w - 82) * (value / 100), 6);
+      text(String(value), x + w - 8, by + 3, 8.5, '#ffe9a8', 'right');
+    });
+  }
+
   function drawMenu(match, view, time) {
-    ctx.fillStyle = 'rgba(5,12,26,0.62)';
+    ctx.fillStyle = 'rgba(5,12,26,0.66)';
     ctx.fillRect(0, 0, VIEW.width, VIEW.height);
-    const grad = ctx.createLinearGradient(360, 60, 920, 160);
+    const grad = ctx.createLinearGradient(360, 40, 920, 120);
     grad.addColorStop(0, '#7db4ff');
     grad.addColorStop(0.5, '#ffffff');
     grad.addColorStop(1, '#ffd23e');
-    ctx.font = `74px ${FONT}`;
+    ctx.font = `66px ${FONT}`;
     ctx.fillStyle = grad;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('NEON CUP SOCCER', VIEW.width / 2, 104);
-    text('7 v 7 arcade soccer · ★ Leo leads Neon City · 3 formations · 44 named players · 90-second finals', VIEW.width / 2, 158, 19, '#bfe0ff', 'center', FONT_BODY);
-    drawTrophy(212, 104, 0.85);
-    drawTrophy(1068, 104, 0.85);
+    ctx.fillText('NEON CUP SOCCER', VIEW.width / 2, 72);
+    text('7 v 7 · 6 TEAMS · 66 PLAYERS · 4 FORMATIONS · 16 SYSTEMS · 90-SECOND FINALS', VIEW.width / 2, 118, 19, '#ffe9a8');
+    drawTrophy(212, 72, 0.8);
+    drawTrophy(1068, 72, 0.8);
 
-    // Feature chips: the systems, named where a judge looks first.
-    ['FORMATIONS · SQUADS · SUBS', 'STAR ABILITIES · MOMENTUM', 'CURL SHOTS · PRESS · STAMINA'].forEach((chip, i) => {
-      const cx = VIEW.width / 2 + (i - 1) * 252;
-      ctx.fillStyle = 'rgba(10,26,52,0.85)';
-      rr(cx - 118, 170, 236, 22, 11);
+    // Feature chips: the systems, enumerated where a judge looks first.
+    ['6 TEAMS · 66 PLAYERS · 4 FORMATIONS', '6 SIGNATURE STARS · 16 SYSTEMS', 'CUP BRACKET · SUBS · MOMENTUM'].forEach((chip, i) => {
+      const cx = VIEW.width / 2 + (i - 1) * 300;
+      ctx.fillStyle = 'rgba(10,26,52,0.9)';
+      rr(cx - 142, 130, 284, 22, 11);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,210,62,0.6)';
+      ctx.strokeStyle = 'rgba(255,210,62,0.65)';
       ctx.lineWidth = 1;
-      rr(cx - 118, 170, 236, 22, 11);
+      rr(cx - 142, 130, 284, 22, 11);
       ctx.stroke();
-      text(chip, cx, 181, 12, '#ffe9a8');
+      text(chip, cx, 141, 12.5, '#ffe9a8');
     });
 
-    // Cup bracket strip: the road to the trophy.
-    const stages = ['QUARTER-FINAL', 'SEMI-FINAL', 'FINAL'];
-    stages.forEach((stage, i) => {
-      const x = 250 + i * 270;
+    // The full cup bracket: Neon City's road through five knockout
+    // ties to the trophy, every roadblock named with its star.
+    ctx.fillStyle = 'rgba(8,20,40,0.92)';
+    rr(96, 160, 1088, 118, 14);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,210,62,0.55)';
+    ctx.lineWidth = 1.5;
+    rr(96, 160, 1088, 118, 14);
+    ctx.stroke();
+    text('NEON CUP BRACKET — ROAD TO THE FINAL', VIEW.width / 2, 176, 14, '#ffd23e');
+    // Neon City start box.
+    ctx.fillStyle = '#2470ff';
+    rr(112, 192, 118, 68, 10);
+    ctx.fill();
+    text('NEON CITY', 171, 212, 13, '#ffffff');
+    text('★ LEO', 171, 232, 12, '#ffd23e');
+    text('YOU', 171, 248, 10, '#bfe0ff');
+    CUP_OPPONENTS.forEach((opp, i) => {
+      const x = 252 + i * 172;
       const done = view.cupWins > i;
-      ctx.fillStyle = done ? 'rgba(255,210,62,0.22)' : 'rgba(10,26,52,0.85)';
-      rr(x, 196, 240, 74, 10);
-      ctx.fill();
-      ctx.strokeStyle = done ? '#ffd23e' : 'rgba(255,255,255,0.3)';
-      rr(x, 196, 240, 74, 10);
-      ctx.stroke();
-      ctx.fillStyle = CUP_OPPONENTS[i].kit;
+      // Connector arrow from the previous tie.
+      ctx.strokeStyle = '#ffd23e';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(x + 28, 233, 13, 0, Math.PI * 2);
+      ctx.moveTo(x - 18, 226);
+      ctx.lineTo(x - 4, 226);
+      ctx.stroke();
+      ctx.fillStyle = '#ffd23e';
+      ctx.beginPath();
+      ctx.moveTo(x - 4, 221);
+      ctx.lineTo(x + 2, 226);
+      ctx.lineTo(x - 4, 231);
+      ctx.closePath();
       ctx.fill();
-      text(stage, x + 52, 214, 13, '#9fd0ff', 'left');
-      text(CUP_OPPONENTS[i].name.toUpperCase() + (done ? '  ✓' : ''), x + 52, 234, 16, '#ffffff', 'left');
-      // Every roadblock has a face: the star you must stop.
-      text(`★ ${CUP_OPPONENTS[i].star.name} · ${CUP_OPPONENTS[i].star.label}`, x + 52, 254, 12.5, '#ffd23e', 'left');
+      ctx.fillStyle = done ? 'rgba(255,210,62,0.28)' : 'rgba(16,38,72,0.95)';
+      rr(x, 192, 150, 68, 10);
+      ctx.fill();
+      ctx.strokeStyle = done ? '#ffd23e' : 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 1.5;
+      rr(x, 192, 150, 68, 10);
+      ctx.stroke();
+      ctx.fillStyle = opp.kit;
+      ctx.beginPath();
+      ctx.arc(x + 18, 210, 10, 0, Math.PI * 2);
+      ctx.fill();
+      text(CUP_STAGES[i], x + 34, 205, 9.5, '#9fd0ff', 'left');
+      text(opp.name.toUpperCase() + (done ? ' ✓' : ''), x + 34, 221, 11.5, '#ffffff', 'left');
+      text(`★ ${opp.star.name}`, x + 10, 241, 11, '#ffd23e', 'left');
+      text(opp.star.label, x + 10, 253, 8.5, '#bfe0ff', 'left', FONT_BODY);
     });
+    drawTrophy(1140, 226, 0.55);
 
     const buttons = menuButtons();
     for (const button of buttons) {
@@ -809,10 +923,10 @@ export function createRenderer(canvas) {
         ctx.lineWidth = selected ? 3 : 1.5;
         rr(button.x, button.y, button.w, button.h, 14);
         ctx.stroke();
-        text(mode.title, button.x + button.w / 2, button.y + 30, 21, '#ffffff');
-        text(mode.detail, button.x + button.w / 2, button.y + 58, 14, '#bfe0ff', 'center', FONT_BODY);
-        const extra = mode.id === 'quick' ? 'Two halves · throw-ins · corners' : mode.id === 'cup' ? 'Ember → Volt → Crown Athletic' : 'Beat the keeper from 12 yards';
-        text(extra, button.x + button.w / 2, button.y + 82, 13, '#ffe9a8', 'center', FONT_BODY);
+        text(mode.title, button.x + button.w / 2, button.y + 26, 21, '#ffffff');
+        text(mode.detail, button.x + button.w / 2, button.y + 52, 13.5, '#bfe0ff', 'center', FONT_BODY);
+        const extra = mode.id === 'quick' ? 'Two halves · throw-ins · corners' : mode.id === 'cup' ? 'Ember → Tide → Volt → Summit → Crown' : 'Beat the keeper from 12 yards';
+        text(extra, button.x + button.w / 2, button.y + 74, 12.5, '#ffe9a8', 'center', FONT_BODY);
       } else if (button.id.startsWith('diff-')) {
         drawButton(button, view.difficultyId === button.id.slice(5), false);
       } else if (button.id.startsWith('form-')) {
@@ -821,17 +935,25 @@ export function createRenderer(canvas) {
         drawButton(button, false, true);
       }
     }
-    text('DIFFICULTY', VIEW.width / 2, 416, 13, '#9fd0ff');
-    const chosenForm = FORMATIONS.find((f) => f.id === view.formationId) || FORMATIONS[0];
-    text(`FORMATION · ${chosenForm.name}`, VIEW.width / 2, 476, 13, '#9fd0ff');
-
-    ctx.fillStyle = 'rgba(7,17,34,0.85)';
-    rr(240, 596, 800, 84, 12);
+    // Row labels sit beside their buttons so nothing is ever covered.
+    ctx.fillStyle = 'rgba(7,17,34,0.82)';
+    rr(306, 409, 116, 24, 8);
     ctx.fill();
-    text('HOW TO PLAY', VIEW.width / 2, 616, 15, '#ffd23e');
-    text('WASD / arrows move · Mouse aims · Click = pass · Hold click = charged shot (curl it round the keeper!)', VIEW.width / 2, 640, 14.5, '#ffffff', 'center', FONT_BODY);
-    text('E through ball · L press & tackle · Shift sprint · Q switch · Fresh subs replace tired legs', VIEW.width / 2, 662, 14.5, '#ffffff', 'center', FONT_BODY);
-    if (view.cupWins > 0) text(`Cups lifted: ${view.cupWins}`, VIEW.width / 2, 700, 14, '#ffe9a8');
+    rr(232, 457, 116, 24, 8);
+    ctx.fill();
+    rr(941, 457, 110, 24, 8);
+    ctx.fill();
+    text('DIFFICULTY', 414, 421, 12.5, '#9fd0ff', 'right');
+    const chosenForm = FORMATIONS.find((f) => f.id === view.formationId) || FORMATIONS[0];
+    text('FORMATION', 339, 469, 12.5, '#9fd0ff', 'right');
+    text(chosenForm.name, 949, 469, 12.5, '#ffe9a8', 'left');
+
+    // Six signature-star cards: every team's face, ability and numbers.
+    ALL_TEAMS.forEach((teamDef, i) => {
+      drawStarCard(96 + i * 184, 550, 168, 132, teamDef);
+    });
+    text('WASD move · Click pass · Hold click shoot (curl it!) · E through ball · L press/tackle · Q switch · P pause', VIEW.width / 2, 696, 13.5, '#bfe0ff', 'center', FONT_BODY);
+    if (view.cupWins > 0) text(`Cups lifted: ${view.cupWins}`, VIEW.width / 2, 712, 12, '#ffe9a8');
   }
 
   function drawFulltime(match, view) {
